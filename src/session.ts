@@ -31,7 +31,7 @@ import type {
 import { createEphemeralLogState } from "./ephemeral-log.js";
 import { isCompactMarker, allocateContextId, stripContextTags, ContextTagStripBuffer } from "./context-rendering.js";
 import { estimateEntryTokens, generateShowContext } from "./show-context.js";
-import { getThinkingLevels, getHighestThinkingLevel, getModelMaxOutputTokens, Config, type ModelConfig } from "./config.js";
+import { resolvePreferredThinking, getThinkingLevels, getModelMaxOutputTokens, Config, type ModelConfig } from "./config.js";
 import { getRegistryGeneration } from "./registry-effective.js";
 import type { MCPClientManager } from "./mcp-client.js";
 import { ProgressEvent, type ProgressLevel, type ProgressReporter } from "./progress.js";
@@ -2402,7 +2402,7 @@ export class Session {
           modelId: m.modelId,
         }),
         getModelConfig: (configName) => this.config.getModel(configName),
-        resolveThinkingLevel: (modelName, preferred) => this._resolveThinkingLevelForModel(modelName, preferred),
+        resolveThinkingLevel: (modelName, preferred, provider) => resolvePreferredThinking(modelName, provider, preferred),
         describeInitialModelFallback: () => this._describeInitialModel(),
         fallbackCreatedAt: this._createdAt,
         agentName: this.primaryAgent.name,
@@ -3642,16 +3642,16 @@ export class Session {
   }
 
   private _resolveThinkingLevelForModel(modelName: string, preferredLevel: string): string {
-    const levels = getThinkingLevels(modelName);
-    const highest = levels.length > 0 ? levels[levels.length - 1] : undefined;
-    // Non-thinking model — no thinking level to set
-    if (!highest) return "none";
-    // No preference or legacy "default" — use highest
-    if (!preferredLevel || preferredLevel === "default") return highest;
-    // Preferred level valid for this model — use it
-    if (levels.includes(preferredLevel)) return preferredLevel;
-    // Preferred level not available on this model — use highest
-    return highest;
+    return resolvePreferredThinking(modelName, this.primaryAgent.modelConfig.provider, preferredLevel);
+  }
+
+  /** "none" is a real wire value for some models. Only a model without
+   * thinking support should have the option omitted. */
+  private _requestThinkingLevel(): string | undefined {
+    const { model, provider, supportsThinking } = this.primaryAgent.modelConfig;
+    if (!supportsThinking) return undefined;
+    if (this._thinkingLevel === "none" && !getThinkingLevels(model, provider).includes("none")) return undefined;
+    return this._thinkingLevel;
   }
 
   /** Input tokens from the most recent provider response. */
@@ -4880,7 +4880,7 @@ export class Session {
             if (result.textHandledInLog || result.reasoningHandledInLog) {
               this._retagRoundEntries(activationTurnIndex, finalRound, finalContextId);
             }
-            if (result.reasoningContent && !result.reasoningHandledInLog) {
+            if ((result.reasoningContent || result.thinkingArtifact) && !result.reasoningHandledInLog) {
               this._appendEntry(createReasoning(
                 this._nextLogId("reasoning"),
                 activationTurnIndex,
@@ -5868,7 +5868,7 @@ export class Session {
 
     return this.primaryAgent.asyncRunWithMessages({
       beforeProviderRequest: () => this.refreshRegistryModelConfig(),
-      getThinkingLevel: () => this._thinkingLevel === "none" ? undefined : this._thinkingLevel,
+      getThinkingLevel: () => this._requestThinkingLevel(),
       getMessages,
       appendEntry,
       allocId,
@@ -5885,7 +5885,7 @@ export class Session {
       toolContextIdAllocator: () => this._allocateContextId(),
       compactCheck: this._buildCompactCheck(),
       onTokenUpdate,
-      thinkingLevel: this._thinkingLevel === "none" ? undefined : this._thinkingLevel,
+      thinkingLevel: this._requestThinkingLevel(),
       promptCacheKey: this._promptCacheKey,
       onSaveCheckpoint: this._compactInProgress ? undefined : (() => this.onSaveRequest?.()),
       beforeToolExecute: this._beforeToolExecute,
@@ -6646,7 +6646,7 @@ export class Session {
         if (result.text) {
           const compactRound = this._computeNextRoundIndex(compactTurnIndex);
           const compactContextId = this._allocateContextId();
-          if (result.reasoningContent) {
+          if (result.reasoningContent || result.thinkingArtifact) {
             const compactReasoningEntry = createReasoning(
               this._nextLogId("reasoning"),
               compactTurnIndex,

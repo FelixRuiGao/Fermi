@@ -903,7 +903,9 @@ function buildAssistantMessage(
   const msg: InternalMessage = { role: "assistant" };
 
   // Extract reasoning
-  const reasoning = roundEntries.find((e) => e.type === "reasoning");
+  // The last streaming segment owns the complete provider artifact.
+  const reasoning = [...roundEntries].reverse().find((e) => e.type === "reasoning" && e.meta.thinkingArtifact)
+    ?? roundEntries.find((e) => e.type === "reasoning");
   if (reasoning) {
     const artifact = normalizeThinkingArtifact(
       (reasoning.meta as Record<string, unknown>)["thinkingArtifact"],
@@ -932,7 +934,10 @@ function buildAssistantMessage(
   }
 
   // Extract assistant_text
-  const text = roundEntries.find((e) => e.type === "assistant_text");
+  const textEntries = roundEntries.filter(e => e.type === "assistant_text");
+  const text = textEntries.length > 1
+    ? { content: textEntries.map(e => e.content).join("") }
+    : textEntries[0];
 
   // Extract tool_calls
   const toolCalls = roundEntries

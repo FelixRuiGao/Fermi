@@ -9,6 +9,14 @@ Release notes. A missing or empty section fails CI.
 
 ## Unreleased
 
+## v0.4.3
+
+### Providers and models
+
+- Updated presets for GPT-6.3/6.2/6.1, Claude Opus and Sonnet 5.6, Fable 5.2, Qwen4, Kimi K3.1 and Coding K3.2 Flash, GLM-5.4, MiniMax M4 and MAI Code 2. Refreshed ChatGPT Login, Copilot and OpenRouter availability and removed retired choices.
+- Signed model catalogs now configure how Fermi sends reasoning levels and sampling parameters per endpoint. Explicitly disabling thinking persists where supported. On a model that always reasons, an inherited off preference uses its lowest effort.
+- Fixed multi-turn replay of tool calls, empty signed thinking blocks and encrypted reasoning. Updated OpenRouter search and added recovery for Claude history mismatches.
+
 ## v0.4.2
 
 ### Providers and models

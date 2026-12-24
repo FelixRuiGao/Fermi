@@ -245,7 +245,7 @@ including Windows checkouts with core.autocrlf=true.
 Models needing a newer adapter are excluded from remote tables by
 `minAppVersion`; upgrading catalog data cannot upgrade installed runtime code.
 
-## Bundled Provider Catalog (verified 2026-10-09)
+## Bundled Provider Catalog (verified 2026-12-24)
 
 Model/provider data is maintained in `assets/model-registry/models.json` and
 `providers.json`; the source audit is `assets/model-registry/SOURCES.md`.
@@ -254,25 +254,29 @@ Use `/model` to view actual choices; provider access can depend on your plan.
 
 | Provider | Current families / constraints |
 |---|---|
-| OpenAI API | GPT-6.1 Sol, GPT-6 Astra/Sol/Luna, GPT-5.6 Sol/Terra/Luna; Astra and 6.1 Sol use low–max, never none. Pro is an API option, not a direct-API model ID. |
-| ChatGPT Login | Current GPT-6/5.6 rollout plus GPT-5.5; retired GPT-5.4/mini are removed. Configured context is 272k from the Codex catalog, distinct from API limits. |
-| Anthropic | Fable 5.1, Opus/Sonnet/Haiku 5.5 and active prior models. Opus 5.5/Fable always think; Sonnet 5.5 has no fully-off setting. Haiku 5.5 supports off. |
-| Copilot | Current Claude/GPT, Gemini 3.7/3.8 Flash, Kimi K3, MAI-Code-1.1 Flash presets, filtered by the signed-in account catalog. Context/transport follow the gateway. |
-| Qwen CN/Intl/US | Qwen3.8 Max/Flash/Omni, 3.7 Plus/Flash and compatible older models; open 3.8 models in CN/Intl. Responses uses `/compatible-mode/v1`. Native context is 1M; the effective preset budget is 800k because Responses reserves about 20%. |
-| Kimi Global/CN | K3, K2.7 Code/Highspeed, K2.6. K3 supports low/high/max and always thinks; K2.5/K2 are discontinued. |
-| Kimi Coding | IDs `k3`, `k3-256k`, `kimi-for-coding` (K2.8 Preview), `kimi-for-coding-highspeed`. 1M K3/Highspeed require eligible plans. Disabling K3 thinking routes to K2.8. |
-| GLM API/Coding | GLM-5.3, 5.3 Flash, 5.2 and prior models; FlashX is API-only. 5.3 uses low/high/max with forced thinking. |
-| MiniMax Global/CN | M3.1 Flash Preview (M Plan only), M3, M2.7/2.5 and Highspeed. M3/3.1 use adaptive thinking; preview supports low–max and cannot disable it. |
-| DeepSeek | `deepseek-flash` (V4.1 Flash, vision) and V4 Pro (0813, text); the legacy V4 Flash ID redirects to V4.1. |
-| MiMo | V2.6 Pro/Flash/UltraSpeed; UltraSpeed needs access. V2.5 retires October 21, 2026. |
+| OpenAI API | GPT-6.3 Astra, 6.2 Astra/Sol, 6.1 Sol/Terra and earlier models. All Astra models and 6.1/6.2 Sol require reasoning. 6.1 Terra permits none. |
+| ChatGPT Login | 6.3 Astra, 6.2 Astra/Sol, 6.1 Sol/Terra, 6 Astra/Sol/Luna, 5.6 Luna. 500k context on 6.2 Sol and both 6.1 models, 272k elsewhere. All use low through max. |
+| Anthropic | Fable 5.2 and Opus/Sonnet 5.6 always think. Haiku 5.5 allows off. |
+| Copilot | Claude, GPT, Kimi K3.1 Pro and MAI Code 2 series. Availability depends on gateway policy. |
+| Qwen CN/Intl/US | Qwen4 Max and 35B A3B use none/low/high/xhigh. Qwen3.8 uses none/low/medium/xhigh except the thinking-only 2.4T model. The Responses prompt budget is 800k. |
+| Kimi Global/CN | K3.1 Pro, Highspeed and K3 require low/high/max via Messages. |
+| Kimi Coding | `k3.2-flash`, `k3.1-pro`, `k3.1-pro-highspeed` require low/high/max. Legacy K3 IDs can route off to K2.8. The 1M Pro and Highspeed options depend on the plan. |
+| GLM API/Coding | 5.4 supports vision. Both 5.4 and 5.3 require low/high/max. FlashX and FlashX Legal are API-only. |
+| MiniMax Global/CN | M4, M4 Highspeed (pay as you go), M3.1 Flash, M3. Only M3 allows off. |
+| DeepSeek | `deepseek-flash` (V4.1 Flash 1214, vision), V4 Pro (0813, text). |
+| MiMo | V2.6 Pro/Flash/UltraSpeed. UltraSpeed needs access. |
 | OpenRouter | Current presets verified against its own model catalog; native and gateway IDs/limits may differ. |
 | Ollama/oMLX/LM Studio | Discover installed models via `/v1/models`; no fixed list of “latest local models”. |
 
 The two registry files share a monotonic `registryRevision`; remote caches at or below
 the factory revision are ignored, and mismatched pairs are rejected.
 
-New models requiring adapter changes are gated at Fermi 0.4.2 for remote registry
-delivery; bundled factory data is available in the build containing those changes.
+Fermi 0.4.3 is the minimum version for remote presets requiring the new reasoning policies.
+Choose a main-model `thinking_level` from the endpoint's list. `none` and `off` explicitly
+disable reasoning only where offered. An inherited off preference selects the lowest
+effort on a required model and remains available when switching back. An absent preference
+selects the highest available level. These policies live in the signed registry and
+are separate from user settings. See `assets/model-registry/SOURCES.md` for details.
 
 ## Model Selection
 

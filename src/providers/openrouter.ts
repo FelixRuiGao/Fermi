@@ -16,11 +16,12 @@ import {
   type SendMessageOptions,
   type ToolDef,
 } from "./base.js";
-import { OpenAIChatProvider } from "./openai-chat.js";
+import { OpenAIChatProvider, reasoningDetailText } from "./openai-chat.js";
 import {
-  createThinkingArtifact,
   effectiveSealedSchema,
   effectiveThinkingEncryption,
+  isOpenRouterChatSealedPayload,
+  type ThinkingArtifact,
   resolveMessageThinkingArtifact,
   selectThinkingTransmission,
   SEALED_SCHEMA_OPENROUTER_CHAT,
@@ -42,6 +43,19 @@ const EFFORT_MAP: Record<string, string> = {
 export class OpenRouterProvider extends OpenAIChatProvider {
   protected override _sealedSchemaForChatProvider(): string | null {
     return SEALED_SCHEMA_OPENROUTER_CHAT;
+  }
+
+  protected override _buildThinkingArtifact(text: string, state: unknown): ThinkingArtifact | null {
+    const artifact = super._buildThinkingArtifact(text, state);
+    // Plain models have no cross-provider sealed envelope. Preserve their
+    // structured details only when continuing on the exact gateway route.
+    if (artifact?.encryption === "none" && isOpenRouterChatSealedPayload(state)) {
+      artifact.nativeReplay = {
+        provider: this._config.provider, model: this._config.model, protocol: "openrouter",
+        schema: effectiveSealedSchema(this._config), blocks: state as Record<string, unknown>[],
+      };
+    }
+    return artifact;
   }
 
   constructor(config: ModelConfig) {
@@ -81,7 +95,12 @@ export class OpenRouterProvider extends OpenAIChatProvider {
   ): void {
     if (!this._config.supportsThinking) return;
 
-    const level = options?.thinkingLevel;
+    let level = options?.thinkingLevel;
+    // OpenRouter maps effort itself, but an upstream that always reasons
+    // cannot accept an explicit disable, even via the gateway.
+    const levels = this._reasoning?.thinkingLevels;
+    if ((level === "off" || level === "none") && levels?.length
+      && !levels.includes("off") && !levels.includes("none")) level = levels[0];
 
     // Explicitly disable reasoning
     if (level === "off" || level === "none") {
@@ -119,16 +138,13 @@ export class OpenRouterProvider extends OpenAIChatProvider {
   ): void {
     if (!ctx.hasNativeWebSearch) return;
 
-    const existing = Array.isArray(kwargs["plugins"])
-      ? [...(kwargs["plugins"] as Record<string, unknown>[])]
-      : [];
-    const hasWebPlugin = existing.some((plugin) =>
-      plugin && typeof plugin === "object" && plugin["id"] === "web"
-    );
-    if (!hasWebPlugin) {
-      existing.push({ id: "web" });
-    }
-    kwargs["plugins"] = existing;
+    delete kwargs.web_search_options;
+    // Respect an explicit legacy plugin configuration without charging for
+    // two search tools. New requests use the server tool on Chat Completions.
+    if (Array.isArray(kwargs.plugins) && kwargs.plugins.some(p => p?.id === "web")) return;
+    const tools = Array.isArray(kwargs.tools) ? [...kwargs.tools] : [];
+    if (!tools.some(t => t?.type === "openrouter:web_search")) tools.push({ type: "openrouter:web_search" });
+    kwargs.tools = tools;
   }
 
   // ------------------------------------------------------------------
@@ -146,54 +162,13 @@ export class OpenRouterProvider extends OpenAIChatProvider {
     // reasoning_content (string). OpenRouter also returns reasoning_details
     // (structured array) which we want for faithful round-tripping.
     // Streaming already handles reasoning_details via _callStream.
-    if (result.raw && (!result.reasoningContent || result.reasoningState === result.reasoningContent)) {
-      try {
-        const raw = result.raw as Record<string, unknown>;
-        const choices = (raw["choices"] as Record<string, unknown>[]) || [];
-        if (choices.length > 0) {
-          const message = choices[0]["message"] as Record<string, unknown> | undefined;
-          if (message) {
-            const details = message["reasoning_details"] as unknown[] | undefined;
-            if (Array.isArray(details) && details.length > 0) {
-              const texts: string[] = [];
-              for (const item of details) {
-                if (typeof item === "string") {
-                  texts.push(item);
-                  continue;
-                }
-                if (item && typeof item === "object") {
-                  const obj = item as Record<string, unknown>;
-                  const text = (obj["content"] as string)
-                    || (obj["text"] as string)
-                    || "";
-                  if (text) texts.push(text);
-                  // Extract from summary arrays
-                  if (Array.isArray(obj["summary"])) {
-                    for (const s of obj["summary"] as Record<string, unknown>[]) {
-                      const st = (s["text"] as string) || "";
-                      if (st) texts.push(st);
-                    }
-                  }
-                }
-              }
-              if (texts.length > 0) {
-                result.reasoningContent = texts.join("\n");
-                result.reasoningState = details; // Preserve structured data for round-trip
-                result.thinkingArtifact = createThinkingArtifact(
-                  effectiveThinkingEncryption(this._config),
-                  result.reasoningContent,
-                  details,
-                  SEALED_SCHEMA_OPENROUTER_CHAT,
-                );
-              }
-            }
-          }
-        }
-      } catch {
-        // Ignore extraction errors — reasoning_content from base class is still usable
-      }
+    const raw = result.raw as { choices?: Array<{ message?: { reasoning_details?: unknown[] } }> } | null;
+    const details = raw?.choices?.[0]?.message?.reasoning_details;
+    if (Array.isArray(details) && details.length) {
+      result.reasoningContent ||= reasoningDetailText(details);
+      result.reasoningState = details;
+      result.thinkingArtifact = this._buildThinkingArtifact(result.reasoningContent, details);
     }
-
     return result;
   }
 
@@ -224,8 +199,17 @@ export class OpenRouterProvider extends OpenAIChatProvider {
     for (let i = 0; i < count; i++) {
       const orig = originals[origAssistantIndices[i]];
       const conv = converted[convAssistantIndices[i]];
+      const artifact = resolveMessageThinkingArtifact(orig);
+      const details = artifact?.nativeReplay;
+      if (artifact?.encryption === "none" && effectiveThinkingEncryption(this._config) === "none"
+        && details?.protocol === "openrouter" && details.provider === this._config.provider
+        && details.model === this._config.model && details.schema === effectiveSealedSchema(this._config)
+        && isOpenRouterChatSealedPayload(details.blocks)) {
+        conv.reasoning_details = details.blocks;
+        continue;
+      }
       const transmission = selectThinkingTransmission(
-        resolveMessageThinkingArtifact(orig),
+        artifact,
         effectiveThinkingEncryption(this._config),
         effectiveSealedSchema(this._config),
       );

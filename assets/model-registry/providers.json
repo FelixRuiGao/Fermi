@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "registryRevision": 20261009,
+  "registryRevision": 20261224,
   "providers": [
     {
       "id": "anthropic",
@@ -12,6 +12,9 @@
       "providerClass": "anthropic",
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "anthropic", "sealedSchema": "anthropic-messages"},
       "models": [
+        {"spec": "claude-fable-5-2"},
+        {"spec": "claude-opus-5-6"},
+        {"spec": "claude-sonnet-5-6"},
         {"spec": "claude-fable-5-1"},
         {"spec": "claude-opus-5-5"},
         {"spec": "claude-sonnet-5-5"},
@@ -38,6 +41,10 @@
       "providerClass": "openai-responses",
       "wire": {"transportProtocol": "responses", "thinkingEncryption": "openai", "sealedSchema": "openai-responses"},
       "models": [
+        {"spec": "gpt-6.3-astra"},
+        {"spec": "gpt-6.2-astra"},
+        {"spec": "gpt-6.2-sol"},
+        {"spec": "gpt-6.1-terra"},
         {"spec": "gpt-6.1-sol"},
         {"spec": "gpt-6-astra"},
         {"spec": "gpt-6-sol"},
@@ -64,14 +71,15 @@
       "providerClass": "openai-responses",
       "wire": {"transportProtocol": "responses", "thinkingEncryption": "openai", "sealedSchema": "openai-responses"},
       "models": [
-        {"spec": "gpt-6.1-sol", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
+        {"spec": "gpt-6.3-astra", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
+        {"spec": "gpt-6.2-astra", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
+        {"spec": "gpt-6.2-sol", "config": {"store": false, "supports_web_search": false, "context_length": 500000}},
+        {"spec": "gpt-6.1-terra", "thinkingLevels": ["low", "medium", "high", "xhigh", "max"], "config": {"store": false, "supports_web_search": false, "context_length": 500000}},
+        {"spec": "gpt-6.1-sol", "config": {"store": false, "supports_web_search": false, "context_length": 500000}},
         {"spec": "gpt-6-astra", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-6-sol", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-6-luna", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-5.6-sol", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-5.6-terra", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-5.6-luna", "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
-        {"spec": "gpt-5.5", "config": {"store": false, "supports_web_search": false, "context_length": 272000}}
+        {"spec": "gpt-6-sol", "thinkingLevels": ["low", "medium", "high", "xhigh", "max"], "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
+        {"spec": "gpt-6-luna", "thinkingLevels": ["low", "medium", "high", "xhigh", "max"], "config": {"store": false, "supports_web_search": false, "context_length": 272000}},
+        {"spec": "gpt-5.6-luna", "thinkingLevels": ["low", "medium", "high", "xhigh", "max"], "config": {"store": false, "supports_web_search": false, "context_length": 272000}}
       ]
     },
     {
@@ -83,33 +91,28 @@
       "providerClass": "copilot",
       "wire": {"transportProtocol": "by-family", "thinkingEncryption": "by-family", "sealedSchema": "by-family"},
       "models": [
+        {"spec": "claude-fable-5-2", "id": "claude-fable-5.2", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
+        {"spec": "claude-opus-5-6", "id": "claude-opus-5.6", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
+        {"spec": "claude-sonnet-5-6", "id": "claude-sonnet-5.6", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
         {"spec": "claude-fable-5-1", "id": "claude-fable-5.1", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
         {"spec": "claude-opus-5-5", "id": "claude-opus-5.5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
         {"spec": "claude-sonnet-5-5", "id": "claude-sonnet-5.5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-haiku-5-5", "id": "claude-haiku-5.5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-fable-5", "id": "claude-fable-5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-opus-5", "id": "claude-opus-5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-sonnet-5", "id": "claude-sonnet-5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-opus-4-8", "id": "claude-opus-4.8", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "claude-opus-4-8", "id": "claude-opus-4.8-fast", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}},
+        {"spec": "claude-haiku-5-5", "id": "claude-haiku-5.5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}, "thinkingLevels": ["low", "medium", "high", "xhigh", "max"]},
+        {"spec": "claude-sonnet-5", "id": "claude-sonnet-5", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}, "thinkingLevels": ["low", "medium", "high", "xhigh", "max"]},
+        {"spec": "claude-opus-4-8", "id": "claude-opus-4.8", "config": {"supports_web_search": false, "context_length": 1000000, "max_tokens": 32000}, "optionNote": "Eligible annual plans only"},
         {"spec": "claude-haiku-4-5", "id": "claude-haiku-4.5", "config": {"supports_web_search": false, "context_length": 200000, "max_tokens": 32000}},
-        {"spec": "claude-sonnet-4-6", "id": "claude-sonnet-4.6", "optionNote": "Annual Pro/Pro+ plans only", "config": {"supports_web_search": false}},
+        {"spec": "claude-sonnet-4-6", "id": "claude-sonnet-4.6", "optionNote": "Eligible annual plans only", "config": {"supports_web_search": false}},
         {"spec": "gpt-6.1-sol", "id": "gpt-6.1-sol", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
         {"spec": "gpt-6-astra", "id": "gpt-6-astra", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
         {"spec": "gpt-6-sol", "id": "gpt-6-sol", "config": {"supports_web_search": false, "store": false, "context_length": 1000000, "max_tokens": 32000}},
         {"spec": "gpt-6-luna", "id": "gpt-6-luna", "config": {"supports_web_search": false, "store": false, "context_length": 1000000, "max_tokens": 32000}},
         {"spec": "gpt-5.6-sol", "id": "gpt-5.6-sol", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
-        {"spec": "gpt-5.6-terra", "id": "gpt-5.6-terra", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
         {"spec": "gpt-5.6-luna", "id": "gpt-5.6-luna", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
         {"spec": "gpt-5.3-codex", "id": "gpt-5.3-codex", "config": {"supports_web_search": false, "store": false, "context_length": 400000, "max_tokens": 32000}},
-        {"spec": "gpt-5.4", "id": "gpt-5.4", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
-        {"spec": "gpt-5.4-mini", "id": "gpt-5.4-mini", "config": {"supports_web_search": false, "store": false, "context_length": 400000, "max_tokens": 32000}},
-        {"spec": "gpt-5.5", "id": "gpt-5.5", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
-        {"spec": "gpt-5-mini", "id": "gpt-5-mini", "config": {"supports_web_search": false, "store": false, "context_length": 264000, "max_tokens": 32000}},
-        {"spec": "gemini-3.8-flash", "id": "gemini-3.8-flash", "config": {"supports_web_search": false, "store": false, "context_length": 1048576, "max_tokens": 32000}},
-        {"spec": "gemini-3.7-flash", "id": "gemini-3.7-flash", "config": {"supports_web_search": false, "store": false, "context_length": 1000000, "max_tokens": 32000}},
-        {"spec": "kimi-k3", "id": "kimi-k3", "config": {"supports_web_search": false, "store": false, "context_length": 1048576, "max_tokens": 32000}},
-        {"spec": "mai-code-1.1-flash", "id": "mai-code-1.1-flash", "config": {"supports_web_search": false, "store": false, "context_length": 256000, "max_tokens": 32000}}
+        {"spec": "kimi-k3.1-pro", "id": "kimi-k3.1-pro", "reasoning": {"strategy": "chat", "defaultEffort": "high", "sampling": "omit"}, "config": {"supports_web_search": false, "store": false, "context_length": 1048576, "max_tokens": 32000}},
+        {"spec": "mai-code-2", "id": "mai-code-2", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
+        {"spec": "mai-code-2-flash", "id": "mai-code-2-flash", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}},
+        {"spec": "mai-code-2.1", "id": "mai-code-2.1", "optionNote": "Early access", "config": {"supports_web_search": false, "store": false, "context_length": 1050000, "max_tokens": 32000}}
       ]
     },
     {
@@ -122,6 +125,8 @@
       "wire": {"transportProtocol": "responses", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "qwen", "label": "Qwen", "subLabel": "Qwen-China"},
       "models": [
+        {"spec": "qwen4-max", "config": {"context_length": 800000}},
+        {"spec": "qwen4-35b-a3b", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max-0902", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-flash", "config": {"context_length": 800000}},
@@ -144,6 +149,8 @@
       "wire": {"transportProtocol": "responses", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "qwen", "label": "Qwen", "subLabel": "Qwen-Intl"},
       "models": [
+        {"spec": "qwen4-max", "config": {"context_length": 800000}},
+        {"spec": "qwen4-35b-a3b", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max-0902", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-flash", "config": {"context_length": 800000}},
@@ -166,6 +173,8 @@
       "wire": {"transportProtocol": "responses", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "qwen", "label": "Qwen", "subLabel": "Qwen-US"},
       "models": [
+        {"spec": "qwen4-max", "config": {"context_length": 800000}},
+        {"spec": "qwen4-35b-a3b", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-max-0902", "config": {"context_length": 800000}},
         {"spec": "qwen3.8-flash", "config": {"context_length": 800000}},
@@ -186,10 +195,9 @@
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "kimi", "label": "Moonshot (Kimi)", "subLabel": "Kimi-Global"},
       "models": [
-        {"spec": "kimi-k3"},
-        {"spec": "kimi-k2.7-code"},
-        {"spec": "kimi-k2.7-code-highspeed"},
-        {"spec": "kimi-k2.6"}
+        {"spec": "kimi-k3.1-pro"},
+        {"spec": "kimi-k3.1-pro-highspeed"},
+        {"spec": "kimi-k3"}
       ]
     },
     {
@@ -202,10 +210,9 @@
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "kimi", "label": "Moonshot (Kimi)", "subLabel": "Kimi-China"},
       "models": [
-        {"spec": "kimi-k3"},
-        {"spec": "kimi-k2.7-code"},
-        {"spec": "kimi-k2.7-code-highspeed"},
-        {"spec": "kimi-k2.6"}
+        {"spec": "kimi-k3.1-pro"},
+        {"spec": "kimi-k3.1-pro-highspeed"},
+        {"spec": "kimi-k3"}
       ]
     },
     {
@@ -218,8 +225,11 @@
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "kimi", "label": "Moonshot (Kimi)", "subLabel": "Kimi-Code"},
       "models": [
-        {"spec": "k3", "id": "k3", "optionNote": "1M requires Pro/Allegretto or higher", "config": {"context_length": 1048576}},
-        {"spec": "k3-256k"},
+        {"spec": "k3.2-flash", "optionNote": "Plus/Andante or higher"},
+        {"spec": "k3.1-pro", "optionNote": "1M requires Pro/Allegretto or higher"},
+        {"spec": "k3.1-pro-highspeed", "optionNote": "Pro/Allegretto or higher"},
+        {"spec": "k3", "id": "k3", "optionNote": "Retiring soon, 1M requires Pro/Allegretto or higher", "config": {"context_length": 1048576}},
+        {"spec": "k3-256k", "optionNote": "Retiring soon"},
         {"spec": "kimi-for-coding"},
         {"spec": "kimi-for-coding-highspeed", "optionNote": "Pro/Allegretto or higher"}
       ]
@@ -234,12 +244,10 @@
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "minimax", "label": "MiniMax", "subLabel": "MiniMax-Global"},
       "models": [
-        {"spec": "MiniMax-M3.1-Flash-Preview", "optionNote": "M Plan only (preview)"},
-        {"spec": "MiniMax-M3"},
-        {"spec": "MiniMax-M2.5"},
-        {"spec": "MiniMax-M2.5-highspeed"},
-        {"spec": "MiniMax-M2.7"},
-        {"spec": "MiniMax-M2.7-highspeed"}
+        {"spec": "MiniMax-M4"},
+        {"spec": "MiniMax-M4-Highspeed", "optionNote": "Pay as you go only"},
+        {"spec": "MiniMax-M3.1-Flash"},
+        {"spec": "MiniMax-M3"}
       ]
     },
     {
@@ -252,12 +260,10 @@
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "minimax", "label": "MiniMax", "subLabel": "MiniMax-China"},
       "models": [
-        {"spec": "MiniMax-M3.1-Flash-Preview", "optionNote": "M Plan only (preview)"},
-        {"spec": "MiniMax-M3"},
-        {"spec": "MiniMax-M2.5"},
-        {"spec": "MiniMax-M2.5-highspeed"},
-        {"spec": "MiniMax-M2.7"},
-        {"spec": "MiniMax-M2.7-highspeed"}
+        {"spec": "MiniMax-M4"},
+        {"spec": "MiniMax-M4-Highspeed", "optionNote": "Pay as you go only"},
+        {"spec": "MiniMax-M3.1-Flash"},
+        {"spec": "MiniMax-M3"}
       ]
     },
     {
@@ -270,9 +276,11 @@
       "wire": {"transportProtocol": "chat", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "glm", "label": "z.ai (GLM/Zhipu)", "subLabel": "GLM-China"},
       "models": [
+        {"spec": "glm-5.4"},
         {"spec": "glm-5.3"},
         {"spec": "glm-5.3-flash"},
         {"spec": "glm-5.3-flashx"},
+        {"spec": "glm-5.3-flashx-legal"},
         {"spec": "glm-5.2"},
         {"spec": "glm-5.1"},
         {"spec": "glm-5"},
@@ -291,9 +299,11 @@
       "wire": {"transportProtocol": "chat", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "glm", "label": "z.ai (GLM/Zhipu)", "subLabel": "GLM-Global"},
       "models": [
+        {"spec": "glm-5.4"},
         {"spec": "glm-5.3"},
         {"spec": "glm-5.3-flash"},
         {"spec": "glm-5.3-flashx"},
+        {"spec": "glm-5.3-flashx-legal"},
         {"spec": "glm-5.2"},
         {"spec": "glm-5.1"},
         {"spec": "glm-5"},
@@ -312,6 +322,7 @@
       "wire": {"transportProtocol": "chat", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "glm", "label": "z.ai (GLM/Zhipu)", "subLabel": "GLM-China-Code"},
       "models": [
+        {"spec": "glm-5.4"},
         {"spec": "glm-5.3"},
         {"spec": "glm-5.3-flash"},
         {"spec": "glm-5.2"},
@@ -332,6 +343,7 @@
       "wire": {"transportProtocol": "chat", "thinkingEncryption": "none", "sealedSchema": null},
       "group": {"id": "glm", "label": "z.ai (GLM/Zhipu)", "subLabel": "GLM-Global-Code"},
       "models": [
+        {"spec": "glm-5.4"},
         {"spec": "glm-5.3"},
         {"spec": "glm-5.3-flash"},
         {"spec": "glm-5.2"},
@@ -352,7 +364,7 @@
       "providerClass": "deepseek-anthropic",
       "wire": {"transportProtocol": "anthropic", "thinkingEncryption": "none", "sealedSchema": null},
       "models": [
-        {"spec": "deepseek-flash"},
+        {"spec": "deepseek-flash", "label": "DeepSeek V4.1 Flash (1214)"},
         {"spec": "deepseek-flash", "id": "deepseek-v4-flash", "label": "DeepSeek V4.1 Flash (legacy V4 Flash ID)", "optionNote": "Routes to V4.1 Flash", "config": {"supports_multimodal": true, "context_length": 1048576}},
         {"spec": "deepseek-v4-pro", "label": "DeepSeek V4 Pro (0813)"}
       ]
@@ -369,9 +381,7 @@
       "models": [
         {"spec": "mimo-v2.6-pro"},
         {"spec": "mimo-v2.6-flash"},
-        {"spec": "mimo-v2.6-pro-ultraspeed", "optionNote": "Access required"},
-        {"spec": "mimo-v2.5", "optionNote": "Retires 2026-10-21"},
-        {"spec": "mimo-v2.5-pro", "optionNote": "Retires 2026-10-21"}
+        {"spec": "mimo-v2.6-pro-ultraspeed", "optionNote": "Access required"}
       ]
     },
     {
@@ -420,6 +430,9 @@
       "providerClass": "openrouter",
       "wire": {"transportProtocol": "chat", "thinkingEncryption": "by-family", "sealedSchema": "openrouter"},
       "models": [
+        {"spec": "claude-fable-5-2", "id": "anthropic/claude-fable-5.2", "config": {"supports_web_search": false}},
+        {"spec": "claude-opus-5-6", "id": "anthropic/claude-opus-5.6", "config": {"supports_web_search": false}},
+        {"spec": "claude-sonnet-5-6", "id": "anthropic/claude-sonnet-5.6", "config": {"supports_web_search": false}},
         {"spec": "claude-fable-5-1", "id": "anthropic/claude-fable-5.1", "config": {"supports_web_search": false}},
         {"spec": "claude-opus-5-5", "id": "anthropic/claude-opus-5.5", "config": {"supports_web_search": false}},
         {"spec": "claude-sonnet-5-5", "id": "anthropic/claude-sonnet-5.5", "config": {"supports_web_search": false}},
@@ -428,6 +441,10 @@
         {"spec": "claude-opus-5", "id": "anthropic/claude-opus-5", "config": {"supports_web_search": false}},
         {"spec": "claude-sonnet-5", "id": "anthropic/claude-sonnet-5", "config": {"supports_web_search": false}},
         {"spec": "claude-opus-4-8", "id": "anthropic/claude-opus-4.8", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.3-astra", "id": "openai/gpt-6.3-astra", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.2-astra", "id": "openai/gpt-6.2-astra", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.2-sol", "id": "openai/gpt-6.2-sol", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.1-terra", "id": "openai/gpt-6.1-terra", "config": {"supports_web_search": false}},
         {"spec": "gpt-6.1-sol", "id": "openai/gpt-6.1-sol", "config": {"supports_web_search": false}},
         {"spec": "gpt-6-astra", "id": "openai/gpt-6-astra", "config": {"supports_web_search": false}},
         {"spec": "gpt-6-sol", "id": "openai/gpt-6-sol", "config": {"supports_web_search": false}},
@@ -437,23 +454,31 @@
         {"spec": "gpt-5.6-luna", "id": "openai/gpt-5.6-luna", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.4-mini", "id": "openai/gpt-5.4-mini", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.4-nano", "id": "openai/gpt-5.4-nano", "config": {"supports_web_search": false}},
-        {"spec": "qwen3.8-max-0902", "id": "qwen/qwen3.8-max-0902", "config": {"supports_web_search": false}},
-        {"spec": "qwen3.8-max-0902", "id": "qwen/qwen3.8-max-prime", "label": "Qwen3.8 Max Prime", "config": {"supports_web_search": false}},
+        {"spec": "qwen4-max", "id": "qwen/qwen4-max", "config": {"supports_web_search": false}},
+        {"spec": "qwen4-35b-a3b", "id": "qwen/qwen4-35b-a3b", "config": {"supports_web_search": false, "context_length": 1048576}},
+        {"spec": "qwen3.8-max-0902", "id": "qwen/qwen3.8-max-0902", "config": {"supports_web_search": false}, "thinkingLevels": ["minimal", "low", "medium", "high", "xhigh"]},
+        {"spec": "qwen3.8-max-0902", "id": "qwen/qwen3.8-max-prime", "label": "Qwen3.8 Max Prime", "config": {"supports_web_search": false}, "thinkingLevels": ["minimal", "low", "medium", "high", "xhigh"]},
         {"spec": "qwen3.8-flash", "id": "qwen/qwen3.8-flash", "config": {"supports_web_search": false}},
         {"spec": "qwen3.8-omni-flash", "id": "qwen/qwen3.8-omni-flash", "config": {"supports_web_search": false}},
-        {"spec": "qwen3.8-27b", "id": "qwen/qwen3.8-27b", "config": {"supports_web_search": false}},
-        {"spec": "qwen3.8-2.4t-a95b", "id": "qwen/qwen3.8-2.4t-a95b", "config": {"supports_web_search": false, "context_length": 1048576}},
+        {"spec": "qwen3.8-27b", "id": "qwen/qwen3.8-27b", "config": {"supports_web_search": false, "context_length": 1024000}},
+        {"spec": "qwen3.8-2.4t-a95b", "id": "qwen/qwen3.8-2.4t-a95b", "config": {"supports_web_search": false}},
         {"spec": "qwen3.7-flash", "id": "qwen/qwen3.7-flash", "config": {"supports_web_search": false}},
-        {"spec": "kimi-k3", "id": "moonshotai/kimi-k3", "config": {"supports_web_search": false}},
+        {"spec": "kimi-k3.1-pro", "id": "moonshotai/kimi-k3.1-pro", "config": {"supports_web_search": false}, "thinkingLevels": ["none", "low", "high", "max"]},
+        {"spec": "kimi-k3", "id": "moonshotai/kimi-k3", "config": {"supports_web_search": false}, "thinkingLevels": ["none", "low", "high", "max"]},
         {"spec": "kimi-k2.7-code", "id": "moonshotai/kimi-k2.7-code", "config": {"supports_web_search": false}},
+        {"spec": "glm-5.4", "id": "z-ai/glm-5.4", "config": {"supports_web_search": false, "context_length": 1048576}},
+        {"spec": "glm-5.3-flashx-legal", "id": "z-ai/glm-5.3-flashx-legal", "config": {"supports_web_search": false, "context_length": 1048576}},
         {"spec": "glm-5.3", "id": "z-ai/glm-5.3", "config": {"supports_web_search": false, "context_length": 1048576}},
         {"spec": "glm-5.3", "id": "z-ai/glm-5.3-prime", "label": "GLM 5.3 Prime", "config": {"supports_web_search": false}},
         {"spec": "glm-5.3-flash", "id": "z-ai/glm-5.3-flash", "config": {"supports_web_search": false, "context_length": 1048576}},
         {"spec": "glm-5.3-flashx", "id": "z-ai/glm-5.3-flashx", "config": {"supports_web_search": false, "context_length": 1048576}},
-        {"spec": "glm-5.2", "id": "z-ai/glm-5.2", "config": {"supports_web_search": false, "context_length": 1048576}},
-        {"spec": "mimo-v2.6-flash", "id": "xiaomi/mimo-v2.6-flash", "config": {"supports_web_search": false, "context_length": 1050000}},
-        {"spec": "mimo-v2.6-pro", "id": "xiaomi/mimo-v2.6-pro", "config": {"supports_web_search": false, "context_length": 1050000}},
+        {"spec": "glm-5.2", "id": "z-ai/glm-5.2", "config": {"supports_web_search": false, "context_length": 1048576}, "thinkingLevels": ["none", "high", "xhigh"]},
+        {"spec": "mimo-v2.6-flash-mopd", "id": "xiaomi/mimo-v2.6-flash-mopd", "config": {"supports_web_search": false}},
+        {"spec": "mimo-v2.6-flash", "id": "xiaomi/mimo-v2.6-flash", "config": {"supports_web_search": false}},
+        {"spec": "mimo-v2.6-pro", "id": "xiaomi/mimo-v2.6-pro", "config": {"supports_web_search": false}},
         {"spec": "mimo-v2.6-pro-ultraspeed", "id": "xiaomi/mimo-v2.6-pro-ultraspeed", "config": {"supports_web_search": false}},
+        {"spec": "deepseek-flash", "id": "deepseek/deepseek-v4.1-flash-1214", "label": "DeepSeek V4.1 Flash (1214)", "config": {"supports_web_search": false}},
+        {"spec": "deepseek-flash", "id": "deepseek/deepseek-v4.1-flash-1017", "label": "DeepSeek V4.1 Flash (1017)", "config": {"supports_web_search": false}},
         {"spec": "deepseek-flash", "id": "deepseek/deepseek-v4.1-flash", "config": {"supports_web_search": false}},
         {"spec": "deepseek-v4-pro", "id": "deepseek/deepseek-v4-pro-0813", "config": {"supports_web_search": false}},
         {"spec": "deepseek-v4-flash", "id": "deepseek/deepseek-v4-flash-0731", "config": {"supports_web_search": false}},
@@ -463,31 +488,33 @@
         {"spec": "claude-opus-4-7", "id": "anthropic/claude-opus-4.7", "config": {"supports_web_search": false}, "aliases": ["anthropic/claude-opus-4-7"], "optionNote": "1M context"},
         {"spec": "gpt-5.2", "id": "openai/gpt-5.2", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.2-codex", "id": "openai/gpt-5.2-codex", "config": {"supports_web_search": false}},
-        {"spec": "gpt-5.3-codex", "id": "openai/gpt-5.3-codex", "config": {"supports_web_search": false}},
+        {"spec": "gpt-5.3-codex", "id": "openai/gpt-5.3-codex", "config": {"supports_web_search": false}, "thinkingLevels": ["none", "low", "medium", "high", "xhigh"]},
         {"spec": "gpt-5.4", "id": "openai/gpt-5.4", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.5", "id": "openai/gpt-5.5", "config": {"supports_web_search": false}},
         {"spec": "qwen3.6-plus", "id": "qwen/qwen3.6-plus", "config": {"supports_web_search": false}},
         {"spec": "qwen3.7-plus", "id": "qwen/qwen3.7-plus", "config": {"supports_web_search": false}},
         {"spec": "qwen3.7-max", "id": "qwen/qwen3.7-max", "config": {"supports_web_search": false, "supports_multimodal": false}},
-        {"spec": "deepseek-v4-flash", "id": "deepseek/deepseek-v4-flash", "config": {"supports_web_search": false}},
-        {"spec": "deepseek-v4-pro", "id": "deepseek/deepseek-v4-pro", "config": {"supports_web_search": false}},
-        {"spec": "mimo-v2.5", "id": "xiaomi/mimo-v2.5", "config": {"supports_web_search": false, "context_length": 1050000}},
-        {"spec": "mimo-v2.5-pro", "id": "xiaomi/mimo-v2.5-pro", "config": {"supports_web_search": false, "context_length": 1050000, "supports_multimodal": false}},
+        {"spec": "deepseek-v4-flash", "id": "deepseek/deepseek-v4-flash", "config": {"supports_web_search": false}, "thinkingLevels": ["none", "high", "xhigh"]},
+        {"spec": "deepseek-v4-pro", "id": "deepseek/deepseek-v4-pro", "config": {"supports_web_search": false}, "thinkingLevels": ["none", "high", "xhigh"]},
         {"spec": "kimi-k2.5", "id": "moonshotai/kimi-k2.5", "config": {"supports_web_search": false, "context_length": 262144}},
+        {"spec": "MiniMax-M4", "id": "minimax/minimax-m4", "config": {"supports_web_search": false, "context_length": 1048576}},
+        {"spec": "MiniMax-M3.1-Flash", "id": "minimax/minimax-m3.1-flash", "config": {"supports_web_search": false, "context_length": 1048576}},
         {"spec": "MiniMax-M3", "id": "minimax/minimax-m3", "config": {"supports_web_search": false, "context_length": 1048576}},
-        {"spec": "MiniMax-M2.5", "id": "minimax/minimax-m2.5", "config": {"supports_web_search": false}},
-        {"spec": "MiniMax-M2.7", "id": "minimax/minimax-m2.7", "config": {"supports_web_search": false}},
+        {"spec": "MiniMax-M2.5", "id": "minimax/minimax-m2.5", "config": {"supports_web_search": false, "context_length": 65536}},
+        {"spec": "MiniMax-M2.7", "id": "minimax/minimax-m2.7", "config": {"supports_web_search": false, "context_length": 196608}},
         {"spec": "glm-5", "id": "z-ai/glm-5", "config": {"supports_web_search": false, "context_length": 204800}},
-        {"spec": "glm-5-turbo", "id": "z-ai/glm-5-turbo", "config": {"supports_web_search": false, "context_length": 202752}},
         {"spec": "glm-5v-turbo", "id": "z-ai/glm-5v-turbo", "config": {"supports_web_search": false, "context_length": 202752}},
-        {"spec": "glm-4.7", "id": "z-ai/glm-4.7", "config": {"supports_web_search": false, "context_length": 204800}},
+        {"spec": "glm-4.7", "id": "z-ai/glm-4.7", "config": {"supports_web_search": false, "context_length": 202752}},
         {"spec": "gpt-6.1-sol", "id": "openai/gpt-6.1-sol-pro", "label": "GPT-6.1 Sol Pro", "config": {"supports_web_search": false}},
         {"spec": "gpt-6-astra", "id": "openai/gpt-6-astra-pro", "label": "GPT-6 Astra Pro", "config": {"supports_web_search": false}},
         {"spec": "gpt-6-sol", "id": "openai/gpt-6-sol-pro", "label": "GPT-6 Sol Pro", "config": {"supports_web_search": false}},
         {"spec": "gpt-6-luna", "id": "openai/gpt-6-luna-pro", "label": "GPT-6 Luna Pro", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.6-sol", "id": "openai/gpt-5.6-sol-pro", "label": "GPT-5.6 Sol Pro", "config": {"supports_web_search": false}},
         {"spec": "gpt-5.6-terra", "id": "openai/gpt-5.6-terra-pro", "label": "GPT-5.6 Terra Pro", "config": {"supports_web_search": false}},
-        {"spec": "gpt-5.6-luna", "id": "openai/gpt-5.6-luna-pro", "label": "GPT-5.6 Luna Pro", "config": {"supports_web_search": false}}
+        {"spec": "gpt-5.6-luna", "id": "openai/gpt-5.6-luna-pro", "label": "GPT-5.6 Luna Pro", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.2-astra", "id": "openai/gpt-6.2-astra-pro", "label": "GPT-6.2 Astra Pro", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.2-sol", "id": "openai/gpt-6.2-sol-pro", "label": "GPT-6.2 Sol Pro", "config": {"supports_web_search": false}},
+        {"spec": "gpt-6.1-terra", "id": "openai/gpt-6.1-terra-pro", "label": "GPT-6.1 Terra Pro", "config": {"supports_web_search": false}, "thinkingLevels": ["low", "medium", "high", "xhigh", "max"]}
       ]
     }
   ]

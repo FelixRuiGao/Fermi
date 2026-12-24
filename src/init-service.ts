@@ -229,12 +229,12 @@ export class InitService {
 
   // ── Thinking levels ──
 
-  getThinkingLevels(modelId: string): string[] {
-    return getThinkingLevels(modelId);
+  getThinkingLevels(modelId: string, provider?: string): string[] {
+    return getThinkingLevels(modelId, provider);
   }
 
-  getTierEligibleThinkingLevels(modelId: string): string[] {
-    return getTierEligibleThinkingLevels(modelId);
+  getTierEligibleThinkingLevels(modelId: string, provider?: string): string[] {
+    return getTierEligibleThinkingLevels(modelId, provider);
   }
 
   // ── Web search ──
@@ -264,11 +264,15 @@ export class InitService {
       providers[id] = entry;
     });
 
+    const selection = opts.modelSelection;
+    const levels = selection && getThinkingLevels(selection.modelId, selection.providerId);
+    // Older clients also used "none" as a sentinel for a model without a picker.
+    const thinkingLevel = levels?.length === 0 && opts.thinkingLevel === "none" ? undefined : opts.thinkingLevel;
+    if (thinkingLevel && levels && !levels.includes(thinkingLevel)) {
+      throw new Error("Unsupported thinking level '" + thinkingLevel + "' for " + selection?.modelId);
+    }
     const settings: FermiSettings = {
-      thinking_level:
-        opts.thinkingLevel && opts.thinkingLevel !== "off" && opts.thinkingLevel !== "none"
-          ? opts.thinkingLevel
-          : undefined,
+      thinking_level: thinkingLevel,
       providers: Object.keys(providers).length > 0 ? providers : undefined,
       model_tiers: opts.tierConfig,
     };
@@ -281,7 +285,7 @@ export class InitService {
         provider: opts.modelSelection.providerId,
         selection_key: opts.modelSelection.selectionKey,
         model_id: opts.modelSelection.modelId,
-        thinking_level: opts.thinkingLevel,
+        thinking_level: thinkingLevel,
       });
     }
 

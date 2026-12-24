@@ -5,6 +5,8 @@
  * and OpenRouter providers that use OpenAI-compatible endpoints.
  */
 
+import { modelReasoning } from "../model-reasoning.js";
+import { applyReasoningPolicy } from "./reasoning.js";
 import OpenAI from "openai";
 import type { ModelConfig } from "../config.js";
 import {
@@ -38,7 +40,42 @@ function chatRequestBody(kwargs: Record<string, unknown>): Record<string, unknow
     : body;
 }
 
+/** Never render an encrypted payload or signature as user-visible text. */
+export function reasoningDetailText(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(reasoningDetailText).filter(Boolean).join("\n");
+  if (!value || typeof value !== "object") return "";
+  const item = value as Record<string, unknown>;
+  if (item.type === "reasoning.encrypted") return "";
+  return reasoningDetailText(item.text ?? item.content ?? item.summary);
+}
+
+/** OpenRouter can stream multiple interleaved blocks. Preserve first-seen
+ * order and concatenate deltas only within the same identified block. */
+function appendReasoningDetails(blocks: Record<string, unknown>[], deltas: unknown[]): void {
+  for (const item of deltas) {
+    if (!item || typeof item !== "object") continue;
+    const delta = item as Record<string, unknown>;
+    const prev = blocks.find(b => b.type === delta.type && (
+      delta.index != null ? b.index === delta.index : delta.id != null && b.id === delta.id
+    ));
+    if (!prev) {
+      blocks.push({ ...delta });
+      continue;
+    }
+    for (const [key, value] of Object.entries(delta)) {
+      if (["text", "summary", "data", "signature", "content"].includes(key)
+        && typeof value === "string" && typeof prev[key] === "string") {
+        prev[key] += value;
+      } else if (key === "summary" && Array.isArray(prev[key]) && Array.isArray(value)) {
+        prev[key].push(...value);
+      } else if (value != null) prev[key] = value;
+    }
+  }
+}
+
 export class OpenAIChatProvider extends BaseProvider {
+  protected readonly _reasoning: ReturnType<typeof modelReasoning>;
   protected _config: ModelConfig;
   protected _client: OpenAI;
   private _toolArgsMode: ToolArgsMode;
@@ -46,6 +83,7 @@ export class OpenAIChatProvider extends BaseProvider {
   constructor(config: ModelConfig) {
     super();
     this._config = config;
+    this._reasoning = modelReasoning(config.model, config.provider);
     this._client = this._buildClient(config);
     this._toolArgsMode = this._resolveToolArgsMode();
   }
@@ -405,7 +443,9 @@ export class OpenAIChatProvider extends BaseProvider {
       options,
     });
 
-    this._applyThinkingParams(kwargs, options);
+    if (!this._config.supportsThinking || !applyReasoningPolicy(this._reasoning, "chat", kwargs, options)) {
+      this._applyThinkingParams(kwargs, options);
+    }
 
     // Clean up empty extra_body
     if (
@@ -479,28 +519,7 @@ export class OpenAIChatProvider extends BaseProvider {
     // null = first content delta not yet seen; then true/false.
     let contentHasInlineThink: boolean | null = null;
 
-    function normalizeReasoningDetails(details: unknown): { text: string; state: unknown } | null {
-      const collectText = (value: unknown): string => {
-        if (!value) return "";
-        if (typeof value === "string") return value;
-        if (Array.isArray(value)) {
-          return value
-            .map((item) => collectText(item))
-            .filter(Boolean)
-            .join("\n");
-        }
-        if (typeof value === "object") {
-          const obj = value as Record<string, unknown>;
-          if (typeof obj["content"] === "string") return obj["content"] as string;
-          if (typeof obj["text"] === "string") return obj["text"] as string;
-        }
-        return "";
-      };
-
-      if (details == null) return null;
-      const text = collectText(details);
-      return { text, state: details };
-    }
+    const routerBlocks: Record<string, unknown>[] = [];
 
     function appendMaybeCumulative(
       incoming: string,
@@ -634,18 +653,18 @@ export class OpenAIChatProvider extends BaseProvider {
       const reasoningDetails = (delta as Record<string, unknown>)[
         "reasoning_details"
       ];
-      const normalizedReasoning = normalizeReasoningDetails(reasoningDetails);
-      if (normalizedReasoning) {
+      if (reasoningDetails != null) {
         closeToolIndex(activeToolIndex);
         hasVendorReasoningSplit = true;
-        latestReasoningState = normalizedReasoning.state;
-        if (normalizedReasoning.text) {
-          reasoningSoFar = appendMaybeCumulative(
-            normalizedReasoning.text,
-            reasoningSoFar,
-            reasoningParts,
-            onReasoningChunk,
-          );
+        if (this._config.provider === "openrouter" && Array.isArray(reasoningDetails)) {
+          appendReasoningDetails(routerBlocks, reasoningDetails);
+          latestReasoningState = routerBlocks;
+        } else {
+          latestReasoningState = reasoningDetails;
+        }
+        const detailText = reasoningDetailText(reasoningDetails);
+        if (detailText && !reasoning) {
+          reasoningSoFar = appendMaybeCumulative(detailText, reasoningSoFar, reasoningParts, onReasoningChunk);
         }
       }
 

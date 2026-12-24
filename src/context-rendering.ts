@@ -207,6 +207,13 @@ export function mergeConsecutiveSameRole(
       continue;
     }
 
+    // Preserve native block boundaries through projection. Messages adapters
+    // can merge adjacent assistant turns after restoring their content blocks.
+    if (role === "assistant" && [result.at(-1), msg].some(m =>
+      (m?._thinking_artifact as { nativeReplay?: { protocol?: string } } | undefined)?.nativeReplay?.protocol === "anthropic")) {
+      result.push(msg);
+      continue;
+    }
     if (role === "assistant" && msg["tool_calls"]) {
       // If the previous message is a pure-text assistant (e.g. a summary
       // inserted by summarize_context), merge its text into this message

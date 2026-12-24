@@ -168,7 +168,7 @@ export function createModelTierEntry(
   identity: StableModelIdentity,
   thinkingLevel: string,
 ): ModelTierEntry {
-  validateThinkingLevelForModel(identity.modelId, thinkingLevel, "Tier entry");
+  validateThinkingLevelForModel(identity.modelId, thinkingLevel, "Tier entry", identity.provider);
   return {
     provider: identity.provider,
     selection_key: identity.selectionKey,
@@ -235,11 +235,11 @@ export function resolveModelIdentity(
  * resolveModelTierEntry / resolveAgentModelEntry (resolve path). Direct
  * settings.json edits are caught at resolve time.
  */
-export function validateThinkingLevelForModel(modelId: string, thinkingLevel: string, source: string): void {
+export function validateThinkingLevelForModel(modelId: string, thinkingLevel: string, source: string, provider?: string): void {
   if (!thinkingLevel) {
     throw new Error(`${source}: missing thinking_level. Re-configure the entry.`);
   }
-  const native = getThinkingLevels(modelId);
+  const native = getThinkingLevels(modelId, provider);
   if (native.length === 0) {
     if (thinkingLevel !== "none") {
       throw new Error(
@@ -248,7 +248,7 @@ export function validateThinkingLevelForModel(modelId: string, thinkingLevel: st
     }
     return;
   }
-  const eligible = getTierEligibleThinkingLevels(modelId);
+  const eligible = getTierEligibleThinkingLevels(modelId, provider);
   if (!eligible.includes(thinkingLevel)) {
     throw new Error(
       `${source}: thinking_level '${thinkingLevel}' is not a valid sub-agent thinking level for model '${modelId}'. ` +
@@ -271,6 +271,7 @@ export function resolveModelTierEntry(
     modelConfig.model || entry.model_id,
     entry.thinking_level,
     `Model tier`,
+    modelConfig.provider,
   );
   return {
     ...resolved,
@@ -293,6 +294,7 @@ export function resolveAgentModelEntry(
     modelConfig.model || entry.model_id,
     entry.thinking_level,
     `Agent model pin`,
+    modelConfig.provider,
   );
   return {
     ...resolved,

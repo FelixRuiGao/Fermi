@@ -1,3 +1,4 @@
+import { resolveMessageThinkingArtifact } from "./thinking-artifact.js";
 import type { LogEntry } from "./log-entry.js";
 import {
   LogIdAllocator,
@@ -108,8 +109,9 @@ export function createEphemeralLogState(
       lastAssistantRoundIndex = roundIndex;
       const contextId = trackContextId(msg["_context_id"]);
       const reasoningContent = msg["reasoning_content"];
-      if (reasoningContent !== undefined && reasoningContent !== null) {
-        const normalizedReasoning = normalizeTextContent(reasoningContent);
+      const artifact = resolveMessageThinkingArtifact(msg);
+      if (reasoningContent != null || artifact) {
+        const normalizedReasoning = normalizeTextContent(reasoningContent ?? artifact?.plainReplayText ?? "");
         appendImportedEntry(createReasoning(
           idAllocator.next("reasoning"),
           turnIndex,
@@ -118,6 +120,7 @@ export function createEphemeralLogState(
           normalizedReasoning,
           msg["_reasoning_state"],
           contextId,
+          artifact,
         ));
       }
 

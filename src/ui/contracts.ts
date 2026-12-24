@@ -112,6 +112,7 @@ export interface Session {
       provider?: string;
       model?: string;
       contextLength?: number;
+      supportsThinking?: boolean;
     };
   };
   setProgressReporter?(reporter: ProgressReporter | undefined): void;

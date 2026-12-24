@@ -8,15 +8,15 @@ Fermi 支持云端 API 和本地推理服务器。使用 `fermi init` 配置任�
 
 | 提供商 | 模型 | 认证 |
 |--------|------|------|
-| **Anthropic** | Claude Fable 5.1, Opus/Sonnet/Haiku 5.5, active earlier models | `ANTHROPIC_API_KEY` |
-| **OpenAI** | GPT-6.1 Sol, GPT-6 Astra/Sol/Luna, GPT-5.6 Sol/Terra/Luna, active earlier models | `OPENAI_API_KEY` 或 OAuth |
-| **GitHub Copilot** | Current Claude/GPT, Gemini Flash, Kimi K3, MAI-Code; filtered by account catalog | `/copilot` device-flow 登录 |
-| **DeepSeek** | V4.1 Flash (vision), V4 Pro (0813, text) | 托管槽位 (`FERMI_DEEPSEEK_*`) |
-| **Kimi / Moonshot** | K3, K2.7 Code/Highspeed, K2.6; separate Coding IDs | 托管槽位 (`FERMI_KIMI_*`) |
-| **MiniMax** | M3.1 Flash Preview (M Plan), M3, M2.7/2.5 + Highspeed | 托管槽位 (`FERMI_MINIMAX_*`) |
-| **GLM / Zhipu** | 5.3, 5.3 Flash, 5.2; FlashX on standard API only | 托管槽位 (`FERMI_GLM_*`) |
-| **Xiaomi (MiMo)** | V2.6 Pro/Flash/UltraSpeed; V2.5 retires 2026-10-21 | 托管槽位 (`FERMI_XIAOMI_*`) |
-| **Qwen / DashScope** | 3.8 Max/Flash/Omni, 3.7 Plus/Flash, regional open models | 托管槽位 (`FERMI_QWEN_*`) |
+| **Anthropic** | Claude Fable 5.2、Opus/Sonnet 5.6、Haiku 5.5 | `ANTHROPIC_API_KEY` |
+| **OpenAI** | GPT-6.3 Astra、6.2 Astra/Sol、6.1 Sol/Terra 等 | `OPENAI_API_KEY` 或 OAuth |
+| **GitHub Copilot** | Claude、GPT、Kimi K3.1 Pro、MAI Code 2（取决于账号） | `/copilot` device-flow 登录 |
+| **DeepSeek** | V4.1 Flash（1214，支持图片）、V4 Pro（0813，纯文本） | 托管槽位 (`FERMI_DEEPSEEK_*`) |
+| **Kimi / Moonshot** | K3.1 Pro/高速版、K3、Coding 专属 K3.2 Flash | 托管槽位 (`FERMI_KIMI_*`) |
+| **MiniMax** | M4、M4 高速版、M3.1 Flash、M3 | 托管槽位 (`FERMI_MINIMAX_*`) |
+| **GLM / Zhipu** | 5.4、5.3、5.3 Flash 等。FlashX 仅限 API。 | 托管槽位 (`FERMI_GLM_*`) |
+| **Xiaomi (MiMo)** | V2.6 Pro/Flash/UltraSpeed | 托管槽位 (`FERMI_XIAOMI_*`) |
+| **Qwen / DashScope** | Qwen4 Max、35B A3B、3.8 等 | 托管槽位 (`FERMI_QWEN_*`) |
 | **OpenRouter** | 多厂商精选预设（Claude、GPT、Kimi、MiniMax、GLM、DeepSeek、Qwen、Xiaomi）+ 任意自定义模型 | `OPENROUTER_API_KEY` |
 | **Ollama** | 任意本地模型（动态发现） | — |
 | **oMLX** | 任意本地 MLX 模型（动态发现） | — |

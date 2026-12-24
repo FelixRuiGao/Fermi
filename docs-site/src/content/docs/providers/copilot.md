@@ -30,7 +30,7 @@ The GitHub token is stored in `~/.fermi/state/oauth.json` under the `github_copi
 
 ## Available Models
 
-Fermi presets include Claude 5.5/Fable 5.1, GPT-6/6.1/5.6, Gemini 3.7/3.8 Flash, Kimi K3, MAI-Code-1.1 Flash, and supported prior models. The signed-in account’s `/models` policy filters visibility. Availability in GitHub’s own clients does not guarantee third-party gateway access. Opus 4.7 retired; Sonnet 4.6 remains only for eligible annual Pro/Pro+ accounts.
+Presets include Claude 5.6 and Fable 5.2, GPT, Kimi K3.1 Pro, MAI Code 2 and 2 Flash. MAI Code 2.1 requires early access. The signed-in account’s `/models` catalog and policy determine visibility.
 
 ## Billing
 

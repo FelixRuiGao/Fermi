@@ -7,6 +7,21 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "anthropic",
     "models": [
       {
+        "id": "claude-fable-5-2",
+        "key": "claude-fable-5-2",
+        "label": "Claude Fable 5.2",
+      },
+      {
+        "id": "claude-opus-5-6",
+        "key": "claude-opus-5-6",
+        "label": "Claude Opus 5.6",
+      },
+      {
+        "id": "claude-sonnet-5-6",
+        "key": "claude-sonnet-5-6",
+        "label": "Claude Sonnet 5.6",
+      },
+      {
         "id": "claude-fable-5-1",
         "key": "claude-fable-5-1",
         "label": "Claude Fable 5.1",
@@ -92,6 +107,26 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "openai",
     "models": [
       {
+        "id": "gpt-6.3-astra",
+        "key": "gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
+      },
+      {
+        "id": "gpt-6.2-astra",
+        "key": "gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+      },
+      {
+        "id": "gpt-6.2-sol",
+        "key": "gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+      },
+      {
+        "id": "gpt-6.1-terra",
+        "key": "gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+      },
+      {
         "id": "gpt-6.1-sol",
         "key": "gpt-6.1-sol",
         "label": "GPT-6.1 Sol",
@@ -176,6 +211,46 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "store": false,
           "supports_web_search": false,
         },
+        "id": "gpt-6.3-astra",
+        "key": "gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
+      },
+      {
+        "config": {
+          "context_length": 272000,
+          "store": false,
+          "supports_web_search": false,
+        },
+        "id": "gpt-6.2-astra",
+        "key": "gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+      },
+      {
+        "config": {
+          "context_length": 500000,
+          "store": false,
+          "supports_web_search": false,
+        },
+        "id": "gpt-6.2-sol",
+        "key": "gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+      },
+      {
+        "config": {
+          "context_length": 500000,
+          "store": false,
+          "supports_web_search": false,
+        },
+        "id": "gpt-6.1-terra",
+        "key": "gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
+      },
+      {
+        "config": {
+          "context_length": 500000,
+          "store": false,
+          "supports_web_search": false,
+        },
         "id": "gpt-6.1-sol",
         "key": "gpt-6.1-sol",
         "label": "GPT-6.1 Sol",
@@ -216,39 +291,9 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gpt-5.6-sol",
-        "key": "gpt-5.6-sol",
-        "label": "GPT-5.6 Sol",
-      },
-      {
-        "config": {
-          "context_length": 272000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "gpt-5.6-terra",
-        "key": "gpt-5.6-terra",
-        "label": "GPT-5.6 Terra",
-      },
-      {
-        "config": {
-          "context_length": 272000,
-          "store": false,
-          "supports_web_search": false,
-        },
         "id": "gpt-5.6-luna",
         "key": "gpt-5.6-luna",
         "label": "GPT-5.6 Luna",
-      },
-      {
-        "config": {
-          "context_length": 272000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "gpt-5.5",
-        "key": "gpt-5.5",
-        "label": "GPT-5.5",
       },
     ],
     "name": "OpenAI (ChatGPT Login)",
@@ -257,6 +302,36 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "envVar": "_COPILOT_OAUTH",
     "id": "copilot",
     "models": [
+      {
+        "config": {
+          "context_length": 1000000,
+          "max_tokens": 32000,
+          "supports_web_search": false,
+        },
+        "id": "claude-fable-5.2",
+        "key": "claude-fable-5.2",
+        "label": "Claude Fable 5.2",
+      },
+      {
+        "config": {
+          "context_length": 1000000,
+          "max_tokens": 32000,
+          "supports_web_search": false,
+        },
+        "id": "claude-opus-5.6",
+        "key": "claude-opus-5.6",
+        "label": "Claude Opus 5.6",
+      },
+      {
+        "config": {
+          "context_length": 1000000,
+          "max_tokens": 32000,
+          "supports_web_search": false,
+        },
+        "id": "claude-sonnet-5.6",
+        "key": "claude-sonnet-5.6",
+        "label": "Claude Sonnet 5.6",
+      },
       {
         "config": {
           "context_length": 1000000,
@@ -303,26 +378,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "max_tokens": 32000,
           "supports_web_search": false,
         },
-        "id": "claude-fable-5",
-        "key": "claude-fable-5",
-        "label": "Claude Fable 5",
-      },
-      {
-        "config": {
-          "context_length": 1000000,
-          "max_tokens": 32000,
-          "supports_web_search": false,
-        },
-        "id": "claude-opus-5",
-        "key": "claude-opus-5",
-        "label": "Claude Opus 5",
-      },
-      {
-        "config": {
-          "context_length": 1000000,
-          "max_tokens": 32000,
-          "supports_web_search": false,
-        },
         "id": "claude-sonnet-5",
         "key": "claude-sonnet-5",
         "label": "Claude Sonnet 5",
@@ -336,16 +391,7 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "claude-opus-4.8",
         "key": "claude-opus-4.8",
         "label": "Claude Opus 4.8",
-      },
-      {
-        "config": {
-          "context_length": 1000000,
-          "max_tokens": 32000,
-          "supports_web_search": false,
-        },
-        "id": "claude-opus-4.8-fast",
-        "key": "claude-opus-4.8-fast",
-        "label": "Claude Opus 4.8",
+        "optionNote": "Eligible annual plans only",
       },
       {
         "config": {
@@ -364,7 +410,7 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "claude-sonnet-4.6",
         "key": "claude-sonnet-4.6",
         "label": "Claude Sonnet 4.6",
-        "optionNote": "Annual Pro/Pro+ plans only",
+        "optionNote": "Eligible annual plans only",
       },
       {
         "config": {
@@ -428,17 +474,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gpt-5.6-terra",
-        "key": "gpt-5.6-terra",
-        "label": "GPT-5.6 Terra",
-      },
-      {
-        "config": {
-          "context_length": 1050000,
-          "max_tokens": 32000,
-          "store": false,
-          "supports_web_search": false,
-        },
         "id": "gpt-5.6-luna",
         "key": "gpt-5.6-luna",
         "label": "GPT-5.6 Luna",
@@ -456,25 +491,14 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
-          "context_length": 1050000,
+          "context_length": 1048576,
           "max_tokens": 32000,
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gpt-5.4",
-        "key": "gpt-5.4",
-        "label": "GPT-5.4",
-      },
-      {
-        "config": {
-          "context_length": 400000,
-          "max_tokens": 32000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "gpt-5.4-mini",
-        "key": "gpt-5.4-mini",
-        "label": "GPT-5.4 Mini",
+        "id": "kimi-k3.1-pro",
+        "key": "kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
       },
       {
         "config": {
@@ -483,64 +507,32 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gpt-5.5",
-        "key": "gpt-5.5",
-        "label": "GPT-5.5",
+        "id": "mai-code-2",
+        "key": "mai-code-2",
+        "label": "MAI Code 2",
       },
       {
         "config": {
-          "context_length": 264000,
+          "context_length": 1050000,
           "max_tokens": 32000,
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gpt-5-mini",
-        "key": "gpt-5-mini",
-        "label": "GPT-5 Mini",
+        "id": "mai-code-2-flash",
+        "key": "mai-code-2-flash",
+        "label": "MAI Code 2 Flash",
       },
       {
         "config": {
-          "context_length": 1048576,
+          "context_length": 1050000,
           "max_tokens": 32000,
           "store": false,
           "supports_web_search": false,
         },
-        "id": "gemini-3.8-flash",
-        "key": "gemini-3.8-flash",
-        "label": "Gemini 3.8 Flash",
-      },
-      {
-        "config": {
-          "context_length": 1000000,
-          "max_tokens": 32000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "gemini-3.7-flash",
-        "key": "gemini-3.7-flash",
-        "label": "Gemini 3.7 Flash",
-      },
-      {
-        "config": {
-          "context_length": 1048576,
-          "max_tokens": 32000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "kimi-k3",
-        "key": "kimi-k3",
-        "label": "Kimi K3",
-      },
-      {
-        "config": {
-          "context_length": 256000,
-          "max_tokens": 32000,
-          "store": false,
-          "supports_web_search": false,
-        },
-        "id": "mai-code-1.1-flash",
-        "key": "mai-code-1.1-flash",
-        "label": "MAI-Code-1.1 Flash",
+        "id": "mai-code-2.1",
+        "key": "mai-code-2.1",
+        "label": "MAI Code 2.1",
+        "optionNote": "Early access",
       },
     ],
     "name": "GitHub Copilot",
@@ -551,6 +543,22 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "groupLabel": "Qwen",
     "id": "qwen",
     "models": [
+      {
+        "config": {
+          "context_length": 800000,
+        },
+        "id": "qwen4-max",
+        "key": "qwen4-max",
+        "label": "Qwen4 Max",
+      },
+      {
+        "config": {
+          "context_length": 800000,
+        },
+        "id": "qwen4-35b-a3b",
+        "key": "qwen4-35b-a3b",
+        "label": "Qwen4 35B A3B",
+      },
       {
         "config": {
           "context_length": 800000,
@@ -645,6 +653,22 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "config": {
           "context_length": 800000,
         },
+        "id": "qwen4-max",
+        "key": "qwen4-max",
+        "label": "Qwen4 Max",
+      },
+      {
+        "config": {
+          "context_length": 800000,
+        },
+        "id": "qwen4-35b-a3b",
+        "key": "qwen4-35b-a3b",
+        "label": "Qwen4 35B A3B",
+      },
+      {
+        "config": {
+          "context_length": 800000,
+        },
         "id": "qwen3.8-max",
         "key": "qwen3.8-max",
         "label": "Qwen3.8 Max",
@@ -735,6 +759,22 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "config": {
           "context_length": 800000,
         },
+        "id": "qwen4-max",
+        "key": "qwen4-max",
+        "label": "Qwen4 Max",
+      },
+      {
+        "config": {
+          "context_length": 800000,
+        },
+        "id": "qwen4-35b-a3b",
+        "key": "qwen4-35b-a3b",
+        "label": "Qwen4 35B A3B",
+      },
+      {
+        "config": {
+          "context_length": 800000,
+        },
         "id": "qwen3.8-max",
         "key": "qwen3.8-max",
         "label": "Qwen3.8 Max",
@@ -806,24 +846,19 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "kimi",
     "models": [
       {
+        "id": "kimi-k3.1-pro",
+        "key": "kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+      },
+      {
+        "id": "kimi-k3.1-pro-highspeed",
+        "key": "kimi-k3.1-pro-highspeed",
+        "label": "Kimi K3.1 Pro Highspeed",
+      },
+      {
         "id": "kimi-k3",
         "key": "kimi-k3",
         "label": "Kimi K3",
-      },
-      {
-        "id": "kimi-k2.7-code",
-        "key": "kimi-k2.7-code",
-        "label": "Kimi K2.7 Code",
-      },
-      {
-        "id": "kimi-k2.7-code-highspeed",
-        "key": "kimi-k2.7-code-highspeed",
-        "label": "Kimi K2.7 Code Highspeed",
-      },
-      {
-        "id": "kimi-k2.6",
-        "key": "kimi-k2.6",
-        "label": "Kimi K2.6",
       },
     ],
     "name": "Moonshot (Kimi) Global",
@@ -836,24 +871,19 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "kimi-cn",
     "models": [
       {
+        "id": "kimi-k3.1-pro",
+        "key": "kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+      },
+      {
+        "id": "kimi-k3.1-pro-highspeed",
+        "key": "kimi-k3.1-pro-highspeed",
+        "label": "Kimi K3.1 Pro Highspeed",
+      },
+      {
         "id": "kimi-k3",
         "key": "kimi-k3",
         "label": "Kimi K3",
-      },
-      {
-        "id": "kimi-k2.7-code",
-        "key": "kimi-k2.7-code",
-        "label": "Kimi K2.7 Code",
-      },
-      {
-        "id": "kimi-k2.7-code-highspeed",
-        "key": "kimi-k2.7-code-highspeed",
-        "label": "Kimi K2.7 Code Highspeed",
-      },
-      {
-        "id": "kimi-k2.6",
-        "key": "kimi-k2.6",
-        "label": "Kimi K2.6",
       },
     ],
     "name": "Moonshot (Kimi) China",
@@ -866,18 +896,37 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "kimi-code",
     "models": [
       {
+        "id": "k3.2-flash",
+        "key": "k3.2-flash",
+        "label": "Kimi K3.2 Flash",
+        "optionNote": "Plus/Andante or higher",
+      },
+      {
+        "id": "k3.1-pro",
+        "key": "k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+        "optionNote": "1M requires Pro/Allegretto or higher",
+      },
+      {
+        "id": "k3.1-pro-highspeed",
+        "key": "k3.1-pro-highspeed",
+        "label": "Kimi K3.1 Pro Highspeed",
+        "optionNote": "Pro/Allegretto or higher",
+      },
+      {
         "config": {
           "context_length": 1048576,
         },
         "id": "k3",
         "key": "k3",
         "label": "Kimi K3",
-        "optionNote": "1M requires Pro/Allegretto or higher",
+        "optionNote": "Retiring soon, 1M requires Pro/Allegretto or higher",
       },
       {
         "id": "k3-256k",
         "key": "k3-256k",
         "label": "Kimi K3 (256K)",
+        "optionNote": "Retiring soon",
       },
       {
         "id": "kimi-for-coding",
@@ -901,35 +950,25 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "minimax",
     "models": [
       {
-        "id": "MiniMax-M3.1-Flash-Preview",
-        "key": "MiniMax-M3.1-Flash-Preview",
-        "label": "MiniMax M3.1 Flash Preview",
-        "optionNote": "M Plan only (preview)",
+        "id": "MiniMax-M4",
+        "key": "MiniMax-M4",
+        "label": "MiniMax M4",
+      },
+      {
+        "id": "MiniMax-M4-Highspeed",
+        "key": "MiniMax-M4-Highspeed",
+        "label": "MiniMax M4 Highspeed",
+        "optionNote": "Pay as you go only",
+      },
+      {
+        "id": "MiniMax-M3.1-Flash",
+        "key": "MiniMax-M3.1-Flash",
+        "label": "MiniMax M3.1 Flash",
       },
       {
         "id": "MiniMax-M3",
         "key": "MiniMax-M3",
         "label": "MiniMax M3",
-      },
-      {
-        "id": "MiniMax-M2.5",
-        "key": "MiniMax-M2.5",
-        "label": "MiniMax M2.5",
-      },
-      {
-        "id": "MiniMax-M2.5-highspeed",
-        "key": "MiniMax-M2.5-highspeed",
-        "label": "MiniMax M2.5 Highspeed",
-      },
-      {
-        "id": "MiniMax-M2.7",
-        "key": "MiniMax-M2.7",
-        "label": "MiniMax M2.7",
-      },
-      {
-        "id": "MiniMax-M2.7-highspeed",
-        "key": "MiniMax-M2.7-highspeed",
-        "label": "MiniMax M2.7 Highspeed",
       },
     ],
     "name": "MiniMax (Global)",
@@ -942,35 +981,25 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "minimax-cn",
     "models": [
       {
-        "id": "MiniMax-M3.1-Flash-Preview",
-        "key": "MiniMax-M3.1-Flash-Preview",
-        "label": "MiniMax M3.1 Flash Preview",
-        "optionNote": "M Plan only (preview)",
+        "id": "MiniMax-M4",
+        "key": "MiniMax-M4",
+        "label": "MiniMax M4",
+      },
+      {
+        "id": "MiniMax-M4-Highspeed",
+        "key": "MiniMax-M4-Highspeed",
+        "label": "MiniMax M4 Highspeed",
+        "optionNote": "Pay as you go only",
+      },
+      {
+        "id": "MiniMax-M3.1-Flash",
+        "key": "MiniMax-M3.1-Flash",
+        "label": "MiniMax M3.1 Flash",
       },
       {
         "id": "MiniMax-M3",
         "key": "MiniMax-M3",
         "label": "MiniMax M3",
-      },
-      {
-        "id": "MiniMax-M2.5",
-        "key": "MiniMax-M2.5",
-        "label": "MiniMax M2.5",
-      },
-      {
-        "id": "MiniMax-M2.5-highspeed",
-        "key": "MiniMax-M2.5-highspeed",
-        "label": "MiniMax M2.5 Highspeed",
-      },
-      {
-        "id": "MiniMax-M2.7",
-        "key": "MiniMax-M2.7",
-        "label": "MiniMax M2.7",
-      },
-      {
-        "id": "MiniMax-M2.7-highspeed",
-        "key": "MiniMax-M2.7-highspeed",
-        "label": "MiniMax M2.7 Highspeed",
       },
     ],
     "name": "MiniMax (China)",
@@ -982,6 +1011,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "groupLabel": "z.ai (GLM/Zhipu)",
     "id": "glm",
     "models": [
+      {
+        "id": "glm-5.4",
+        "key": "glm-5.4",
+        "label": "GLM-5.4",
+      },
       {
         "id": "glm-5.3",
         "key": "glm-5.3",
@@ -996,6 +1030,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "glm-5.3-flashx",
         "key": "glm-5.3-flashx",
         "label": "GLM-5.3 FlashX",
+      },
+      {
+        "id": "glm-5.3-flashx-legal",
+        "key": "glm-5.3-flashx-legal",
+        "label": "GLM-5.3 FlashX Legal",
       },
       {
         "id": "glm-5.2",
@@ -1038,6 +1077,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "glm-intl",
     "models": [
       {
+        "id": "glm-5.4",
+        "key": "glm-5.4",
+        "label": "GLM-5.4",
+      },
+      {
         "id": "glm-5.3",
         "key": "glm-5.3",
         "label": "GLM-5.3",
@@ -1051,6 +1095,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "glm-5.3-flashx",
         "key": "glm-5.3-flashx",
         "label": "GLM-5.3 FlashX",
+      },
+      {
+        "id": "glm-5.3-flashx-legal",
+        "key": "glm-5.3-flashx-legal",
+        "label": "GLM-5.3 FlashX Legal",
       },
       {
         "id": "glm-5.2",
@@ -1092,6 +1141,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "groupLabel": "z.ai (GLM/Zhipu)",
     "id": "glm-code",
     "models": [
+      {
+        "id": "glm-5.4",
+        "key": "glm-5.4",
+        "label": "GLM-5.4",
+      },
       {
         "id": "glm-5.3",
         "key": "glm-5.3",
@@ -1143,6 +1197,11 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "id": "glm-intl-code",
     "models": [
       {
+        "id": "glm-5.4",
+        "key": "glm-5.4",
+        "label": "GLM-5.4",
+      },
+      {
         "id": "glm-5.3",
         "key": "glm-5.3",
         "label": "GLM-5.3",
@@ -1193,7 +1252,7 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       {
         "id": "deepseek-flash",
         "key": "deepseek-flash",
-        "label": "DeepSeek V4.1 Flash",
+        "label": "DeepSeek V4.1 Flash (1214)",
       },
       {
         "config": {
@@ -1233,18 +1292,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "label": "MiMo V2.6 Pro UltraSpeed",
         "optionNote": "Access required",
       },
-      {
-        "id": "mimo-v2.5",
-        "key": "mimo-v2.5",
-        "label": "MiMo V2.5",
-        "optionNote": "Retires 2026-10-21",
-      },
-      {
-        "id": "mimo-v2.5-pro",
-        "key": "mimo-v2.5-pro",
-        "label": "MiMo V2.5 Pro",
-        "optionNote": "Retires 2026-10-21",
-      },
     ],
     "name": "Xiaomi (MiMo)",
   },
@@ -1276,6 +1323,30 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
     "envVar": "OPENROUTER_API_KEY",
     "id": "openrouter",
     "models": [
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "anthropic/claude-fable-5.2",
+        "key": "anthropic/claude-fable-5.2",
+        "label": "Claude Fable 5.2",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "anthropic/claude-opus-5.6",
+        "key": "anthropic/claude-opus-5.6",
+        "label": "Claude Opus 5.6",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "anthropic/claude-sonnet-5.6",
+        "key": "anthropic/claude-sonnet-5.6",
+        "label": "Claude Sonnet 5.6",
+      },
       {
         "config": {
           "supports_web_search": false,
@@ -1339,6 +1410,38 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "anthropic/claude-opus-4.8",
         "key": "anthropic/claude-opus-4.8",
         "label": "Claude Opus 4.8",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.3-astra",
+        "key": "openai/gpt-6.3-astra",
+        "label": "GPT-6.3 Astra",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.2-astra",
+        "key": "openai/gpt-6.2-astra",
+        "label": "GPT-6.2 Astra",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.2-sol",
+        "key": "openai/gpt-6.2-sol",
+        "label": "GPT-6.2 Sol",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.1-terra",
+        "key": "openai/gpt-6.1-terra",
+        "label": "GPT-6.1 Terra",
       },
       {
         "config": {
@@ -1416,6 +1519,23 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "config": {
           "supports_web_search": false,
         },
+        "id": "qwen/qwen4-max",
+        "key": "qwen/qwen4-max",
+        "label": "Qwen4 Max",
+      },
+      {
+        "config": {
+          "context_length": 1048576,
+          "supports_web_search": false,
+        },
+        "id": "qwen/qwen4-35b-a3b",
+        "key": "qwen/qwen4-35b-a3b",
+        "label": "Qwen4 35B A3B",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
         "id": "qwen/qwen3.8-max-0902",
         "key": "qwen/qwen3.8-max-0902",
         "label": "Qwen3.8 Max (0902)",
@@ -1446,6 +1566,7 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
+          "context_length": 1024000,
           "supports_web_search": false,
         },
         "id": "qwen/qwen3.8-27b",
@@ -1454,7 +1575,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
-          "context_length": 1048576,
           "supports_web_search": false,
         },
         "id": "qwen/qwen3.8-2.4t-a95b",
@@ -1473,6 +1593,14 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "config": {
           "supports_web_search": false,
         },
+        "id": "moonshotai/kimi-k3.1-pro",
+        "key": "moonshotai/kimi-k3.1-pro",
+        "label": "Kimi K3.1 Pro",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
         "id": "moonshotai/kimi-k3",
         "key": "moonshotai/kimi-k3",
         "label": "Kimi K3",
@@ -1484,6 +1612,24 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "moonshotai/kimi-k2.7-code",
         "key": "moonshotai/kimi-k2.7-code",
         "label": "Kimi K2.7 Code",
+      },
+      {
+        "config": {
+          "context_length": 1048576,
+          "supports_web_search": false,
+        },
+        "id": "z-ai/glm-5.4",
+        "key": "z-ai/glm-5.4",
+        "label": "GLM-5.4",
+      },
+      {
+        "config": {
+          "context_length": 1048576,
+          "supports_web_search": false,
+        },
+        "id": "z-ai/glm-5.3-flashx-legal",
+        "key": "z-ai/glm-5.3-flashx-legal",
+        "label": "GLM-5.3 FlashX Legal",
       },
       {
         "config": {
@@ -1531,7 +1677,14 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
-          "context_length": 1050000,
+          "supports_web_search": false,
+        },
+        "id": "xiaomi/mimo-v2.6-flash-mopd",
+        "key": "xiaomi/mimo-v2.6-flash-mopd",
+        "label": "MiMo V2.6 Flash MOPD",
+      },
+      {
+        "config": {
           "supports_web_search": false,
         },
         "id": "xiaomi/mimo-v2.6-flash",
@@ -1540,7 +1693,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
-          "context_length": 1050000,
           "supports_web_search": false,
         },
         "id": "xiaomi/mimo-v2.6-pro",
@@ -1554,6 +1706,22 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "xiaomi/mimo-v2.6-pro-ultraspeed",
         "key": "xiaomi/mimo-v2.6-pro-ultraspeed",
         "label": "MiMo V2.6 Pro UltraSpeed",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "deepseek/deepseek-v4.1-flash-1214",
+        "key": "deepseek/deepseek-v4.1-flash-1214",
+        "label": "DeepSeek V4.1 Flash (1214)",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "deepseek/deepseek-v4.1-flash-1017",
+        "key": "deepseek/deepseek-v4.1-flash-1017",
+        "label": "DeepSeek V4.1 Flash (1017)",
       },
       {
         "config": {
@@ -1711,25 +1879,6 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
-          "context_length": 1050000,
-          "supports_web_search": false,
-        },
-        "id": "xiaomi/mimo-v2.5",
-        "key": "xiaomi/mimo-v2.5",
-        "label": "MiMo V2.5",
-      },
-      {
-        "config": {
-          "context_length": 1050000,
-          "supports_multimodal": false,
-          "supports_web_search": false,
-        },
-        "id": "xiaomi/mimo-v2.5-pro",
-        "key": "xiaomi/mimo-v2.5-pro",
-        "label": "MiMo V2.5 Pro",
-      },
-      {
-        "config": {
           "context_length": 262144,
           "supports_web_search": false,
         },
@@ -1742,12 +1891,31 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "context_length": 1048576,
           "supports_web_search": false,
         },
+        "id": "minimax/minimax-m4",
+        "key": "minimax/minimax-m4",
+        "label": "MiniMax M4",
+      },
+      {
+        "config": {
+          "context_length": 1048576,
+          "supports_web_search": false,
+        },
+        "id": "minimax/minimax-m3.1-flash",
+        "key": "minimax/minimax-m3.1-flash",
+        "label": "MiniMax M3.1 Flash",
+      },
+      {
+        "config": {
+          "context_length": 1048576,
+          "supports_web_search": false,
+        },
         "id": "minimax/minimax-m3",
         "key": "minimax/minimax-m3",
         "label": "MiniMax M3",
       },
       {
         "config": {
+          "context_length": 65536,
           "supports_web_search": false,
         },
         "id": "minimax/minimax-m2.5",
@@ -1756,6 +1924,7 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
       },
       {
         "config": {
+          "context_length": 196608,
           "supports_web_search": false,
         },
         "id": "minimax/minimax-m2.7",
@@ -1776,22 +1945,13 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
           "context_length": 202752,
           "supports_web_search": false,
         },
-        "id": "z-ai/glm-5-turbo",
-        "key": "z-ai/glm-5-turbo",
-        "label": "GLM-5 Turbo",
-      },
-      {
-        "config": {
-          "context_length": 202752,
-          "supports_web_search": false,
-        },
         "id": "z-ai/glm-5v-turbo",
         "key": "z-ai/glm-5v-turbo",
         "label": "GLM-5V Turbo",
       },
       {
         "config": {
-          "context_length": 204800,
+          "context_length": 202752,
           "supports_web_search": false,
         },
         "id": "z-ai/glm-4.7",
@@ -1853,6 +2013,30 @@ exports[`provider registry characterization (Phase 2 baseline) freezes PROVIDER_
         "id": "openai/gpt-5.6-luna-pro",
         "key": "openai/gpt-5.6-luna-pro",
         "label": "GPT-5.6 Luna Pro",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.2-astra-pro",
+        "key": "openai/gpt-6.2-astra-pro",
+        "label": "GPT-6.2 Astra Pro",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.2-sol-pro",
+        "key": "openai/gpt-6.2-sol-pro",
+        "label": "GPT-6.2 Sol Pro",
+      },
+      {
+        "config": {
+          "supports_web_search": false,
+        },
+        "id": "openai/gpt-6.1-terra-pro",
+        "key": "openai/gpt-6.1-terra-pro",
+        "label": "GPT-6.1 Terra Pro",
       },
     ],
     "name": "OpenRouter",

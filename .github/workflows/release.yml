@@ -21,12 +21,12 @@ permissions:
 jobs:
   build:
     strategy:
-      # Let all three runners finish even if one fails so a single run
+      # Let all five runners finish even if one fails so a single run
       # gives the complete cross-platform picture.
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
+          - os: macos-15
             target: darwin-arm64
             exe: fermi
           - os: ubuntu-latest
@@ -78,7 +78,7 @@ jobs:
 
   release:
     # Only when a tag was pushed (intentional release). Collects the
-    # three matrix artifacts and publishes a GitHub Release.
+    # five matrix artifacts and publishes a GitHub Release.
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest

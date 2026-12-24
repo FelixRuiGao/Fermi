@@ -514,7 +514,7 @@ export interface ParseRestoreDeps {
   };
   /** Wraps config.getModel. May throw (unknown model = failed restore). */
   getModelConfig(configName: string): ModelConfig;
-  resolveThinkingLevel(modelName: string, preferredLevel: string): string;
+  resolveThinkingLevel(modelName: string, preferredLevel: string, provider: string): string;
   /** Fallback when meta carries no initialModel. */
   describeInitialModelFallback(): string;
   /** Fallback when meta carries no createdAt. */
@@ -565,7 +565,7 @@ export function parseRestoredState(
   const selection = deps.resolveModelSelection(meta);
   const modelConfig = deps.getModelConfig(selection.selectedConfigName);
   const preferredThinkingLevel = meta.thinkingLevel ?? "";
-  const thinkingLevel = deps.resolveThinkingLevel(modelConfig.model, preferredThinkingLevel);
+  const thinkingLevel = deps.resolveThinkingLevel(modelConfig.model, preferredThinkingLevel, modelConfig.provider);
   const persistedModelSelection: PersistedModelSelection = {
     modelConfigName: selection.selectedConfigName,
     modelProvider: selection.modelProvider,

@@ -3,6 +3,8 @@
  * capabilities from known lookup tables, build Config from preferences.
  */
 
+import { modelReasoning } from "./model-reasoning.js";
+import { isThinkingOff, resolveReasoningLevel } from "./reasoning-policy.js";
 import { existsSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
@@ -152,10 +154,25 @@ export function getModelMaxOutputTokens(model: string): number | undefined {
 export const KNOWN_THINKING_LEVELS: Record<string, string[]> = _MODEL_TABLES.thinkingLevels;
 
 /** Return available thinking levels for a model, or empty array if not a thinking model. */
-export function getThinkingLevels(model: string): string[] {
+export function getThinkingLevels(model: string, provider?: string): string[] {
+  const spec = provider && modelReasoning(model, provider);
+  if (spec) return [...spec.thinkingLevels];
   return KNOWN_THINKING_LEVELS[model]
     ?? KNOWN_THINKING_LEVELS[normalizeModelId(model)]
     ?? [];
+}
+
+/** Preserve the main session's highest-by-default convention. A user who
+ * explicitly disabled reasoning gets the least effort on a required model. */
+export function resolvePreferredThinking(model: string, provider: string | undefined, preferred: string): string {
+  const levels = getThinkingLevels(model, provider);
+  if (!levels.length) return "none";
+  const spec = modelReasoning(model, provider);
+  if (levels.includes(preferred) || isThinkingOff(preferred)
+    || (spec?.reasoning?.mapping && Object.hasOwn(spec.reasoning.mapping, preferred))) {
+    return resolveReasoningLevel(spec ?? { thinkingLevels: levels }, preferred);
+  }
+  return levels.at(-1)!;
 }
 
 /**
@@ -165,13 +182,13 @@ export function getThinkingLevels(model: string): string[] {
  * purpose of giving a tier its own configuration. Main-agent flow may still pick
  * "off" / "none" via getThinkingLevels (user override is sovereign there).
  */
-export function getTierEligibleThinkingLevels(model: string): string[] {
-  return getThinkingLevels(model).filter((l) => l !== "off" && l !== "none");
+export function getTierEligibleThinkingLevels(model: string, provider?: string): string[] {
+  return getThinkingLevels(model, provider).filter((l) => l !== "off" && l !== "none");
 }
 
 /** Return the highest (last) thinking level for a model, or undefined if not a thinking model. */
-export function getHighestThinkingLevel(model: string): string | undefined {
-  const levels = getThinkingLevels(model);
+export function getHighestThinkingLevel(model: string, provider?: string): string | undefined {
+  const levels = getThinkingLevels(model, provider);
   return levels.length > 0 ? levels[levels.length - 1] : undefined;
 }
 
@@ -228,8 +245,10 @@ export function getMultimodalSupport(model: string, explicit?: boolean): boolean
 }
 
 /** Resolve thinking/reasoning support. Priority: explicit > known lookup (exact then normalized) > false. */
-export function getThinkingSupport(model: string, explicit?: boolean): boolean {
+export function getThinkingSupport(model: string, explicit?: boolean, provider?: string): boolean {
   if (explicit !== undefined) return explicit;
+  const spec = provider && modelReasoning(model, provider);
+  if (spec) return spec.thinkingLevels.some(l => !isThinkingOff(l));
   return KNOWN_THINKING_MODELS.has(model)
     || KNOWN_THINKING_MODELS.has(normalizeModelId(model));
 }
@@ -771,6 +790,7 @@ export class Config {
       supportsThinking: getThinkingSupport(
         modelName,
         supportsThinkingOverride,
+        provider,
       ),
       thinkingBudget,
       supportsWebSearch: getWebSearchSupport(

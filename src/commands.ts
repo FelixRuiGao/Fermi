@@ -860,9 +860,7 @@ function persistModelSelection(ctx: CommandContext): void {
       provider: prefs.modelProvider ?? undefined,
       selection_key: prefs.modelSelectionKey ?? undefined,
       model_id: prefs.modelId ?? undefined,
-      thinking_level: prefs.thinkingLevel && prefs.thinkingLevel !== "none"
-        ? prefs.thinkingLevel
-        : undefined,
+      thinking_level: prefs.thinkingLevel || undefined,
     };
     saveModelSelectionState(state, ctx.fermiHomeDir);
   } catch {
@@ -893,7 +891,7 @@ function persistSettingsPatch(patch: Partial<FermiSettings>, homeDir?: string): 
 async function promptThinkingLevel(ctx: CommandContext): Promise<string | undefined> {
   const session = ctx.session;
   const model = session.currentModelName ?? "";
-  const levels = getThinkingLevels(model);
+  const levels = getThinkingLevels(model, session.primaryAgent?.modelConfig?.provider);
   if (levels.length === 0) return undefined;
 
   // If only one level (e.g. "on" for models with non-configurable thinking),
@@ -2225,10 +2223,10 @@ async function cmdTier(ctx: CommandContext, args: string): Promise<void> {
   // only (native "off" / "none" filtered out). Cancelling aborts the save.
   let thinkingLevel: string;
 
-  if (getThinkingLevels(resolvedModelId).length === 0) {
+  if (getThinkingLevels(resolvedModelId, resolvedSelection.modelProvider).length === 0) {
     thinkingLevel = "none";
   } else {
-    const eligible = getTierEligibleThinkingLevels(resolvedModelId);
+    const eligible = getTierEligibleThinkingLevels(resolvedModelId, resolvedSelection.modelProvider);
     if (eligible.length === 0) {
       ctx.showMessage(
         `Tier '${level}' cancelled: model '${resolvedModelId}' has no eligible thinking levels (only off/none).`,

@@ -384,7 +384,7 @@ describe("/model command", () => {
     expect(resetForNewSession).not.toHaveBeenCalled();
   });
 
-  it("preserves configured settings and writes model selection state after model switch", async () => {
+  it.each(["default", "none"])("preserves configured settings and the %s preference after a model switch", async (preference) => {
     const registry = buildDefaultRegistry();
     const cmd = registry.lookup("/model");
     expect(cmd).toBeTruthy();
@@ -432,7 +432,7 @@ describe("/model command", () => {
           modelProvider: "glm-code",
           modelSelectionKey: "glm-5",
           modelId: "glm-5",
-          thinkingLevel: "default",
+          thinkingLevel: preference,
         }),
         resetForNewSession,
         primaryAgent: {
@@ -476,7 +476,7 @@ describe("/model command", () => {
         provider: "glm-code",
         selection_key: "glm-5",
         model_id: "glm-5",
-        thinking_level: "default",
+        thinking_level: preference,
       });
     } finally {
       rmSync(tempHome, { recursive: true, force: true });

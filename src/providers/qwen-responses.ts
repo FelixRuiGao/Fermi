@@ -6,6 +6,7 @@
  * fields in the Node OpenAI SDK shape.
  */
 
+import { resolveReasoningLevel } from "../reasoning-policy.js";
 import type { SendMessageOptions } from "./base.js";
 import { OpenAIResponsesProvider } from "./openai-responses.js";
 
@@ -19,13 +20,7 @@ export class QwenResponsesProvider extends OpenAIResponsesProvider {
     const level = options?.thinkingLevel;
     const thinkingOff = level === "off" || level === "none";
     delete kwargs["enable_thinking"];
-    const qwen38 = /^qwen3\.8/.test(this._config.model);
-    const thinkingOnly = this._config.model === "qwen3.8-2.4t-a95b";
-    kwargs["reasoning"] = {
-      effort: thinkingOff && !thinkingOnly ? "none"
-        : qwen38 ? (level === "low" || level === "medium" ? level : "xhigh")
-        : "high",
-    };
+    kwargs["reasoning"] = { effort: thinkingOff ? "none" : "high" };
   }
 
   protected override _nativeWebSearchTool(): Record<string, unknown> {
@@ -42,18 +37,7 @@ export class QwenResponsesProvider extends OpenAIResponsesProvider {
 
   protected override _forceStream(options?: SendMessageOptions): boolean {
     if (!this._config.supportsThinking) return false;
-    const level = options?.thinkingLevel;
+    const level = this._reasoning ? resolveReasoningLevel(this._reasoning, options?.thinkingLevel) : options?.thinkingLevel;
     return level !== "off" && level !== "none";
-  }
-
-  protected override _plainThinkingInputItems(
-    plainReplayText: string,
-  ): Record<string, unknown>[] {
-    const text = plainReplayText.trim();
-    if (!text) return [];
-    return [{
-      type: "reasoning",
-      summary: [{ type: "summary_text", text }],
-    }];
   }
 }

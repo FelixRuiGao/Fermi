@@ -5,6 +5,9 @@
  * Supports native reasoning items and web_search_preview.
  */
 
+import { rememberOutput, replayOutput } from "./native-replay.js";
+import { modelReasoning } from "../model-reasoning.js";
+import { applyReasoningPolicy } from "./reasoning.js";
 import { arch as osArch, platform as osPlatform, release as osRelease } from "node:os";
 import OpenAI from "openai";
 import { getCodexAccountId } from "../auth/openai-oauth.js";
@@ -57,12 +60,14 @@ export class OpenAIResponsesProvider extends BaseProvider {
    */
   override readonly budgetCalcMode = "full_context" as const;
 
+  protected readonly _reasoning: ReturnType<typeof modelReasoning>;
   protected _config: ModelConfig;
   protected _client: OpenAI;
 
   constructor(config: ModelConfig) {
     super();
     this._config = config;
+    this._reasoning = modelReasoning(config.model, config.provider);
     const opts: ConstructorParameters<typeof OpenAI>[0] = {
       apiKey: config.apiKey,
     };
@@ -277,8 +282,14 @@ export class OpenAIResponsesProvider extends BaseProvider {
           items.push({ role: "user", content });
         }
       } else if (role === "assistant") {
+        const artifact = resolveMessageThinkingArtifact(m);
+        const native = replayOutput(this._config, m, artifact, "responses");
+        if (native) {
+          items.push(...native);
+          continue;
+        }
         const transmission = selectThinkingTransmission(
-          resolveMessageThinkingArtifact(m),
+          artifact,
           effectiveThinkingEncryption(this._config),
           effectiveSealedSchema(this._config),
         );
@@ -438,7 +449,7 @@ export class OpenAIResponsesProvider extends BaseProvider {
 
     const reasoningState = this._reasoningRoundtripState(reasoningItems as Record<string, unknown>[]);
 
-    return new ProviderResponse({
+    const result = new ProviderResponse({
       text: textParts.join("\n"),
       toolCalls,
       usage,
@@ -448,6 +459,31 @@ export class OpenAIResponsesProvider extends BaseProvider {
       thinkingArtifact: this._buildThinkingArtifact(reasoningContent, reasoningState),
       citations,
     });
+    return this._rememberOutput(result, output);
+  }
+
+  private _rememberOutput(result: ProviderResponse, output: Record<string, unknown>[]): ProviderResponse {
+    // Preserve phase, original argument bytes and interleaved reasoning. Keep
+    // stateless item IDs out of OpenAI input. Qwen requires its reasoning id.
+    const stateless = this._isStatelessResponsesBackend();
+    if (!stateless && this._reasoning?.reasoning?.strategy !== "qwen") return result;
+    if (!output.some(b => b.type === "reasoning" || b.phase || b.type === "web_search_call")) return result;
+    const blocks: Record<string, unknown>[] = [];
+    for (const item of output) {
+      if (item.type === "reasoning" || item.type === "function_call") {
+        if (stateless) blocks.push(...this._sanitizeStatelessRoundtripItems([item]));
+        else if (item.type === "function_call" || (typeof item.id === "string" && Array.isArray(item.summary))) {
+          blocks.push(item);
+        }
+      } else if (item.type === "message") {
+        if (!Array.isArray(item.content)) return result;
+        blocks.push({ type: "message", role: "assistant", content: item.content,
+          ...(item.phase ? { phase: item.phase } : {}) });
+      } else if (item.type === "web_search_call") {
+        blocks.push(item);
+      }
+    }
+    return rememberOutput(this._config, result, "responses", blocks);
   }
 
   // ------------------------------------------------------------------
@@ -457,11 +493,11 @@ export class OpenAIResponsesProvider extends BaseProvider {
   protected _applyThinkingParams(kwargs: Record<string, unknown>, options?: SendMessageOptions): void {
     if (!this._config.supportsThinking) return;
 
+    // Legacy configurations without registry policy.
     const level = options?.thinkingLevel;
 
     if (level === "off" || level === "none") {
-      const alwaysReasoning = /^gpt-(?:6-astra|6\.1-sol)(?:$|-)/.test(normalizeModelId(this._config.model));
-      kwargs["reasoning"] = { effort: alwaysReasoning ? "low" : "none", summary: "auto" };
+      kwargs["reasoning"] = { effort: "none", summary: "auto" };
       return;
     }
 
@@ -611,7 +647,9 @@ export class OpenAIResponsesProvider extends BaseProvider {
     if (this._config.extra) {
       Object.assign(kwargs, this._config.extra);
     }
-    this._applyThinkingParams(kwargs, options);
+    if (!this._config.supportsThinking || !applyReasoningPolicy(this._reasoning, "responses", kwargs, options)) {
+      this._applyThinkingParams(kwargs, options);
+    }
     this._ensureStatelessInclude(kwargs);
 
     // Client-managed conversation (no previous_response_id): force stateless so the
@@ -715,7 +753,7 @@ export class OpenAIResponsesProvider extends BaseProvider {
     const itemIdToCallId: Map<string, string> = new Map();
     const outputIndexToCallId: Map<number, string> = new Map();
     const streamCitations: Citation[] = [];
-    const streamedReasoningItems: Record<string, unknown>[] = [];
+    const streamedItems = new Map<number, Record<string, unknown>>();
     let activeFunctionCallId: string | null = null;
     let finalResponse: Record<string, unknown> | null = null;
 
@@ -876,6 +914,7 @@ export class OpenAIResponsesProvider extends BaseProvider {
         || eventType === "response.output_item.completed"
       ) {
         const item = event["item"] as Record<string, unknown> | undefined;
+        if (item) streamedItems.set(getEventNumber(event.output_index) ?? streamedItems.size, item);
         if (item?.["type"] === "function_call") {
           const itemId = getEventString(item["id"]);
           const callId = getEventString(item["call_id"]) || itemId;
@@ -886,11 +925,6 @@ export class OpenAIResponsesProvider extends BaseProvider {
             ? item["arguments"] as string
             : (acc?.rawArguments ?? "");
           closeToolCall(acc?.callId ?? (callId || itemId || activeFunctionCallId), argsStr);
-        } else if (item?.["type"] === "reasoning") {
-          // Reasoning items (carrying encrypted_content) arrive here for both openai
-          // and codex. The codex backend leaves response.completed.output empty, so this
-          // is the only place the encrypted reasoning is observable — capture it now.
-          streamedReasoningItems.push(item);
         }
         this._appendWebSearchCallCitations(item, streamCitations);
       } else if (
@@ -916,6 +950,7 @@ export class OpenAIResponsesProvider extends BaseProvider {
       }
     }
 
+    const ordered = [...streamedItems.entries()].sort(([a], [b]) => a - b).map(([, item]) => item);
     // If we got a final response, use the full parse
     if (finalResponse) {
       closeAllOpenToolCalls();
@@ -926,7 +961,8 @@ export class OpenAIResponsesProvider extends BaseProvider {
       // The streamed output_item.done events are the universal source of reasoning
       // items (with encrypted_content) for both openai and codex. Prefer them over
       // response.completed.output, which the codex backend returns empty.
-      const streamedReasoningState = this._reasoningRoundtripState(streamedReasoningItems);
+      const completed = Array.isArray(finalResponse.output) ? finalResponse.output : [];
+      const streamedReasoningState = this._reasoningRoundtripState(ordered.filter(item => item.type === "reasoning"));
       if (streamedReasoningState) {
         const reasoningText = reasoningParts.join("") || result.reasoningContent || "";
         result.reasoningContent = reasoningText;
@@ -948,20 +984,20 @@ export class OpenAIResponsesProvider extends BaseProvider {
       if (onToolCallClosed) {
         result.toolCalls = [];
       }
-      return result;
+      return this._rememberOutput(result, ordered.length >= completed.length ? ordered : completed);
     }
 
     const reasoningText = reasoningParts.join("");
-
-    return new ProviderResponse({
+    const state = this._reasoningRoundtripState(ordered.filter(item => item.type === "reasoning")) ?? (reasoningText || null);
+    return this._rememberOutput(new ProviderResponse({
       text: textParts.join(""),
       toolCalls: [],
       usage: new Usage(),
       raw: null,
       reasoningContent: reasoningText,
-      reasoningState: reasoningText || null,
-      thinkingArtifact: this._buildThinkingArtifact(reasoningText, reasoningText || null),
+      reasoningState: state,
+      thinkingArtifact: this._buildThinkingArtifact(reasoningText, state),
       citations: streamCitations,
-    });
+    }), ordered);
   }
 }

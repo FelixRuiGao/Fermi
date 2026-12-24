@@ -17,6 +17,9 @@
  * no signature, no cache_control, no betas, no native server web search.
  */
 
+import { rememberOutput, replayOutput } from "./native-replay.js";
+import { modelReasoning } from "../model-reasoning.js";
+import { applyReasoningPolicy } from "./reasoning.js";
 import Anthropic from "@anthropic-ai/sdk";
 import type { ModelConfig } from "../config.js";
 import {
@@ -45,12 +48,15 @@ import {
 export abstract class BaseAnthropicProvider extends BaseProvider {
   override readonly requiresAlternatingRoles = true;
 
+  protected readonly _reasoning: ReturnType<typeof modelReasoning>;
   protected _config: ModelConfig;
   protected _client: Anthropic;
+  private _needsPrefixRecovery = false;
 
   constructor(config: ModelConfig) {
     super();
     this._config = config;
+    this._reasoning = modelReasoning(config.model, config.provider);
     const opts: ConstructorParameters<typeof Anthropic>[0] = {
       apiKey: config.apiKey,
     };
@@ -197,6 +203,13 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
     const converted: Record<string, unknown>[] = [];
 
     for (const msg of messages) {
+      if (msg.role === "assistant") {
+        const blocks = replayOutput(this._config, msg, resolveMessageThinkingArtifact(msg), "anthropic");
+        if (blocks) {
+          converted.push({ role: "assistant", content: blocks });
+          continue;
+        }
+      }
       if (msg.role === "system") {
         system = msg.content as string;
       } else if ((msg as Record<string, unknown>)["role"] === "tool_result") {
@@ -292,13 +305,15 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
       }
     }
 
-    // Strict alternation merge: multiple tool_result turns (all role:"user")
-    // and a following real user message must collapse into one user message
-    // with combined content blocks.
+    // Merge only after native replay, so adjacent paused assistant turns
+    // keep their original block order.
     const merged: Record<string, unknown>[] = [];
     for (const msg of converted) {
       const prev = merged.length > 0 ? merged[merged.length - 1] : null;
-      if (prev && prev["role"] === msg["role"] && msg["role"] === "user") {
+      if (prev?.role === "assistant" && msg.role === "assistant"
+        && Array.isArray(prev.content) && Array.isArray(msg.content)) {
+        prev.content = [...prev.content, ...msg.content];
+      } else if (prev && prev["role"] === msg["role"] && msg["role"] === "user") {
         const prevContent = prev["content"];
         const curContent = msg["content"];
         if (Array.isArray(prevContent) && Array.isArray(curContent)) {
@@ -391,7 +406,7 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
         // block. Native Anthropic does not. Filter the noise so the agent's
         // text field stays clean.
         const next = blocks[i + 1];
-        if (next && (next as unknown as Record<string, unknown>)["type"] === "server_tool_use") {
+        if (this._dropsLeadingSearchPreamble() && next && (next as unknown as Record<string, unknown>)["type"] === "server_tool_use") {
           continue;
         }
         textParts.push(block.text);
@@ -490,25 +505,67 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
       kwargs["tools"] = this._convertTools(tools);
     }
     this._forwardExtraConfig(kwargs);
-    this._applyThinkingParams(kwargs, options);
+    if (!this._config.supportsThinking || !applyReasoningPolicy(this._reasoning, "anthropic", kwargs, options)) {
+      this._applyThinkingParams(kwargs, options);
+    }
     this._applyCacheBreakpoint(kwargs);
 
-    if (options?.onTextChunk || options?.onReasoningChunk || options?.onToolCallPartial) {
-      return this._callStream(
-        kwargs,
-        options.onTextChunk,
-        options.onReasoningChunk,
-        options?.signal,
-        options?.onToolCallPartial,
-        options?.onToolCallClosed,
-      );
-    }
+    // Stable SDK methods forward 'betas' in the JSON body. The API expects
+    // an HTTP header on both streaming and non-streaming requests.
+    const betas = new Set<string>(Array.isArray(kwargs.betas)
+      ? kwargs.betas.filter((v): v is string => typeof v === "string") : []);
+    delete kwargs.betas;
+    const binding = this._config.provider === "anthropic" && this._reasoning?.reasoning?.prefixBinding
+      && (kwargs.thinking as { type?: string })?.type === "adaptive";
+    const hasHistory = binding && converted.some(m => m.role === "assistant" && Array.isArray(m.content)
+      && m.content.some(b => b.type === "thinking" || b.type === "redacted_thinking"));
+    if (binding) Object.assign(kwargs.thinking as object, { display: "summarized" });
 
-    const resp = await this._client.messages.create(
-      kwargs as unknown as Anthropic.MessageCreateParamsNonStreaming,
-      options?.signal ? { signal: options.signal } : undefined,
-    );
-    return this._parseResponse(resp);
+    let started = false;
+    const send = async (): Promise<ProviderResponse> => {
+      if (hasHistory && this._needsPrefixRecovery) {
+        betas.add("thinking-binding-controls-2026-08-01");
+        Object.assign(kwargs.thinking as object, { block_binding: { prefix_mismatch_behavior: "drop_block" } });
+      }
+      const request = {
+        ...(options?.signal ? { signal: options.signal } : {}),
+        ...(betas.size ? { headers: { "anthropic-beta": [...betas].join(",") } } : {}),
+      };
+      if (options?.onTextChunk || options?.onReasoningChunk || options?.onToolCallPartial || options?.onToolCallClosed) {
+        return this._callStream(kwargs, options.onTextChunk, options.onReasoningChunk, request,
+          options.onToolCallPartial, options.onToolCallClosed, () => { started = true; });
+      }
+      const response = await this._client.messages.create(
+        kwargs as unknown as Anthropic.MessageCreateParamsNonStreaming, request,
+      );
+      return this._parseResponse(response);
+    };
+
+    let result: ProviderResponse;
+    try {
+      result = await send();
+    } catch (error) {
+      // Retry only a pre-stream rejection of a bound prefix. Do not replay
+      // tool callbacks, or suppress an unrelated signature or tool error.
+      if (!hasHistory || this._needsPrefixRecovery || started || options?.signal?.aborted
+        || (error as { status?: number })?.status !== 400
+        || !/bound to a different conversation|prefix_binding_mismatch/i.test(String(error))) throw error;
+      this._needsPrefixRecovery = true;
+      result = await send();
+    }
+    const raw = result.raw as Anthropic.Message;
+    const blocks = raw?.content as unknown as Record<string, unknown>[];
+    if (Array.isArray(blocks)) {
+      const pending = new Set(blocks.filter(b => b.type === "server_tool_use").map(b => b.id));
+      for (const b of blocks) if (b.tool_use_id) pending.delete(b.tool_use_id);
+      if (pending.size) result.extra.pendingServerTool = true;
+      if (raw.stop_reason === "pause_turn") result.extra.pauseTurn = true;
+      if (blocks.some(b => b.type === "server_tool_use" || b.type === "tool_use")
+        || result.extra.pauseTurn || (binding && blocks.length > 1)) {
+        rememberOutput(this._config, result, "anthropic", blocks);
+      }
+    }
+    return result;
   }
 
   /**
@@ -541,9 +598,10 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
     kwargs: Record<string, unknown>,
     onTextChunk?: (chunk: string) => void,
     onReasoningChunk?: (chunk: string) => void,
-    signal?: AbortSignal,
+    request?: { signal?: AbortSignal; headers?: Record<string, string> },
     onToolCallPartial?: (callId: string, name: string, rawArguments: string) => void,
     onToolCallClosed?: (call: ToolCall) => void,
+    onStart?: () => void,
   ): Promise<ProviderResponse> {
     const emitSignature = this._emitSignature();
     const textParts: string[] = [];
@@ -574,10 +632,11 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
 
     const stream = this._client.messages.stream(
       kwargs as unknown as Anthropic.MessageCreateParamsStreaming,
-      signal ? { signal } : undefined,
+      request,
     );
 
     for await (const event of stream) {
+      onStart?.();
       const eventType = (event as unknown as Record<string, unknown>)["type"] as string;
 
       if (eventType === "content_block_start") {
@@ -712,7 +771,7 @@ export abstract class BaseAnthropicProvider extends BaseProvider {
         const block = respBlocks[i];
         if (block.type === "text") {
           const next = respBlocks[i + 1];
-          if (next && (next as unknown as Record<string, unknown>)["type"] === "server_tool_use") {
+          if (dropLeadingPreamble && next && (next as unknown as Record<string, unknown>)["type"] === "server_tool_use") {
             continue;
           }
           finalText += block.text;

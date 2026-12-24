@@ -129,7 +129,7 @@ describe("QwenResponsesProvider request shaping", () => {
     ]);
   });
 
-  it("replays prior plain thinking as a Qwen Responses reasoning item", async () => {
+  it("omits plaintext reasoning without a Qwen response item id", async () => {
     const provider = new QwenResponsesProvider(modelConfig());
     const finalResponse = {
       output: [{ type: "message", content: [{ type: "output_text", text: "ok" }] }],
@@ -166,10 +166,6 @@ describe("QwenResponsesProvider request shaping", () => {
 
     const params = create.mock.calls[0]![0] as Record<string, unknown>;
     expect(params["input"]).toEqual([
-      {
-        type: "reasoning",
-        summary: [{ type: "summary_text", text: "prior qwen thinking" }],
-      },
       {
         type: "message",
         role: "assistant",

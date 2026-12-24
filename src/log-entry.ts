@@ -426,8 +426,8 @@ export function createReasoning(
   if (thinkingArtifact) meta.thinkingArtifact = thinkingArtifact;
   return baseEntry(id, "reasoning", turnIndex, {
     roundIndex,
-    tuiVisible: true,
-    displayKind: "reasoning",
+    tuiVisible: Boolean(display),
+    displayKind: display ? "reasoning" : null,
     display,
     apiRole: null,
     content,

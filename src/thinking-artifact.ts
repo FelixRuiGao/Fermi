@@ -57,7 +57,7 @@ export const SEALED_SCHEMA_ANTHROPIC_MESSAGES = "anthropic-messages";
 export const SEALED_SCHEMA_OPENAI_RESPONSES = "openai-responses";
 export const SEALED_SCHEMA_OPENROUTER_CHAT = "openrouter-chat";
 
-export type ThinkingArtifact =
+export type ThinkingArtifact = (
   | {
       encryption: "none";
       plainReplayText: string;
@@ -67,7 +67,16 @@ export type ThinkingArtifact =
       plainReplayText: string;
       sealedPayload: unknown | null;
       sealedSchema: SealedSchema | null;
-    };
+    }
+) & {
+  nativeReplay?: {
+    provider: string;
+    model: string;
+    protocol: "anthropic" | "responses" | "openrouter";
+    schema: SealedSchema | null;
+    blocks: Record<string, unknown>[];
+  };
+};
 
 export type ThinkingTransmission =
   | { kind: "sealed"; artifact: ThinkingArtifact; payload: unknown }
@@ -127,14 +136,13 @@ export function normalizeThinkingArtifact(value: unknown): ThinkingArtifact | nu
   const raw = value as unknown as Record<string, unknown>;
   const encryption = raw["encryption"] as ThinkingEncryption;
   const text = raw["plainReplayText"] as string;
-  if (encryption === "none") {
-    return createThinkingArtifact("none", text);
-  }
   const sealedSchema =
     typeof raw["sealedSchema"] === "string" && raw["sealedSchema"] !== ""
       ? (raw["sealedSchema"] as string)
       : null;
-  return createThinkingArtifact(encryption, text, raw["sealedPayload"], sealedSchema);
+  const artifact = createThinkingArtifact(encryption, text, raw["sealedPayload"], sealedSchema);
+  if (value.nativeReplay) artifact.nativeReplay = value.nativeReplay;
+  return artifact;
 }
 
 // ------------------------------------------------------------------

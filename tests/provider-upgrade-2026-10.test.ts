@@ -80,7 +80,8 @@ describe("October 2026 provider migration contracts", () => {
     expect(body.thinking_budget).toBeUndefined();
     expect(body.max_output_tokens).toBe(32000);
     const only = await request(new QwenResponsesProvider(config("qwen3.8-2.4t-a95b", "qwen")), { thinkingLevel: "off" });
-    expect(only.reasoning).toEqual({ effort: "xhigh" });
+    // A stale off preference on a required model selects its lowest supported effort.
+    expect(only.reasoning).toEqual({ effort: "low" });
   });
 
   it("keeps K3's public and Coding thinking/cache contracts distinct", async () => {

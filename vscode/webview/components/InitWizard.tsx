@@ -22,7 +22,7 @@ export function InitWizard() {
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [modelSelection, setModelSelection] = useState<any>(null);
   const [thinkingLevels, setThinkingLevels] = useState<string[]>([]);
-  const [selectedThinking, setSelectedThinking] = useState<string>("none");
+  const [selectedThinking, setSelectedThinking] = useState<string>();
   const [searchOptions, setSearchOptions] = useState<SearchOption[]>([]);
   const [selectedSearch, setSelectedSearch] = useState<string | null>(null);
   const [searchKey, setSearchKey] = useState("");
@@ -98,13 +98,13 @@ export function InitWizard() {
 
         const levels = await rpcRequest<{ all: string[]; tierEligible: string[] }>(
           "init.getThinkingLevels",
-          { modelId: (selection as any).modelId },
+          { modelId: (selection as any).modelId, providerId: (selection as any).providerId },
         );
         if (levels.all.length > 0) {
           setThinkingLevels(levels.all);
           setStep("thinking");
         } else {
-          setSelectedThinking("none");
+          setSelectedThinking(undefined);
           loadSearchOptions();
         }
       } catch (err: any) {
@@ -243,7 +243,7 @@ export function InitWizard() {
         <div className="init-step">
           <p style={{ marginBottom: 8, opacity: 0.7 }}>Thinking level:</p>
           <div className="option-list">
-            {[...(thinkingLevels.includes("off") ? [] : ["off"]), ...thinkingLevels].map((level) => (
+            {thinkingLevels.map((level) => (
               <div
                 key={level}
                 className="option-item"

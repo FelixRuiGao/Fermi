@@ -103,6 +103,7 @@ export function loadRemoteRegistry(
   const providers = loadProviderSpecs(
     { schemaVersion: providersObj.schemaVersion ?? 0, providers: gatedRawProviders },
     allModelIds,
+    allModels,
   ).map((p) => ({
     ...p,
     models: p.models.filter((ref) => ref.spec === undefined || gatedModelIds.has(ref.spec)),

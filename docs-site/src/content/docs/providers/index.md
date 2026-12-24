@@ -8,15 +8,15 @@ Fermi supports cloud APIs and local inference servers. Use `fermi init` to confi
 
 | Provider | Models | Auth |
 |----------|--------|------|
-| **Anthropic** | Claude Fable 5.1, Opus/Sonnet/Haiku 5.5, active earlier models | `ANTHROPIC_API_KEY` |
-| **OpenAI** | GPT-6.1 Sol, GPT-6 Astra/Sol/Luna, GPT-5.6 Sol/Terra/Luna, active earlier models | `OPENAI_API_KEY` or OAuth |
-| **GitHub Copilot** | Current Claude/GPT, Gemini Flash, Kimi K3, MAI-Code; filtered by account catalog | `/copilot` device-flow login |
-| **DeepSeek** | V4.1 Flash (vision), V4 Pro (0813, text) | Managed slot (`FERMI_DEEPSEEK_*`) |
-| **Kimi / Moonshot** | K3, K2.7 Code/Highspeed, K2.6; separate Coding IDs | Managed slots (`FERMI_KIMI_*`) |
-| **MiniMax** | M3.1 Flash Preview (M Plan), M3, M2.7/2.5 + Highspeed | Managed slots (`FERMI_MINIMAX_*`) |
-| **GLM / Zhipu** | 5.3, 5.3 Flash, 5.2; FlashX on standard API only | Managed slots (`FERMI_GLM_*`) |
-| **Xiaomi (MiMo)** | V2.6 Pro/Flash/UltraSpeed; V2.5 retires 2026-10-21 | Managed slot (`FERMI_XIAOMI_*`) |
-| **Qwen / DashScope** | 3.8 Max/Flash/Omni, 3.7 Plus/Flash, regional open models | Managed slots (`FERMI_QWEN_*`) |
+| **Anthropic** | Claude Fable 5.2, Opus/Sonnet 5.6, Haiku 5.5 | `ANTHROPIC_API_KEY` |
+| **OpenAI** | GPT-6.3 Astra, 6.2 Astra/Sol, 6.1 Sol/Terra and earlier models | `OPENAI_API_KEY` or OAuth |
+| **GitHub Copilot** | Claude, GPT, Kimi K3.1 Pro, MAI Code 2 (account-dependent) | `/copilot` device-flow login |
+| **DeepSeek** | V4.1 Flash (1214, vision), V4 Pro (0813, text) | Managed slot (`FERMI_DEEPSEEK_*`) |
+| **Kimi / Moonshot** | K3.1 Pro/Highspeed, K3, K3.2 Flash on Coding | Managed slots (`FERMI_KIMI_*`) |
+| **MiniMax** | M4, M4 Highspeed, M3.1 Flash, M3 | Managed slots (`FERMI_MINIMAX_*`) |
+| **GLM / Zhipu** | 5.4, 5.3, 5.3 Flash and earlier models. FlashX is API-only. | Managed slots (`FERMI_GLM_*`) |
+| **Xiaomi (MiMo)** | V2.6 Pro/Flash/UltraSpeed | Managed slot (`FERMI_XIAOMI_*`) |
+| **Qwen / DashScope** | Qwen4 Max, 35B A3B, 3.8 and earlier models | Managed slots (`FERMI_QWEN_*`) |
 | **OpenRouter** | Multi-vendor curated presets (Claude, GPT, Kimi, MiniMax, GLM, DeepSeek, Qwen, Xiaomi) + any custom model | `OPENROUTER_API_KEY` |
 | **Ollama** | Any local model (dynamic discovery) | — |
 | **oMLX** | Any local MLX model (dynamic discovery) | — |

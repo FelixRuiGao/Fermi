@@ -30,7 +30,7 @@ GitHub token 保存在 `~/.fermi/state/oauth.json` 的 `github_copilot` 字段�
 
 ## 可用模型
 
-Fermi 的预设包括 Claude 5.5/Fable 5.1、GPT-6/6.1/5.6、Gemini 3.7/3.8 Flash、Kimi K3、MAI-Code-1.1 Flash 和仍受支持的旧型号。登录后通过 `/models` 的账号策略过滤显示；厂商自己的客户端有模型，不代表当前第三方入口也能调用。Opus 4.7 已退役；Sonnet 4.6 仅保留给符合条件的年付 Pro/Pro+ 账号。
+预设包括 Claude 5.6 和 Fable 5.2、GPT、Kimi K3.1 Pro、MAI Code 2 和 2 Flash。MAI Code 2.1 处于抢先体验阶段。Fermi 按登录账号的 `/models` 目录和策略过滤模型。
 
 ## 计费
 

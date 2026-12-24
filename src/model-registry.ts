@@ -13,6 +13,7 @@
  * at runtime.
  */
 
+import { STRATEGY_TRANSPORT, validateReasoning, type ReasoningPolicy } from "./reasoning-policy.js";
 import factoryModelsRaw from "../assets/model-registry/models.json" with { type: "json" };
 import factoryProvidersRaw from "../assets/model-registry/providers.json" with { type: "json" };
 import {
@@ -50,6 +51,7 @@ export interface ModelSpec {
   multimodal: boolean;
   /** Available thinking levels; empty (or only ["off"]) ⇒ not a thinking model. */
   thinkingLevels: readonly string[];
+  reasoning?: ReasoningPolicy;
   /** Native server-side web search support. Explicit, no default. */
   webSearch: boolean;
   /** OpenAI 24h extended prompt-cache retention. */
@@ -155,6 +157,7 @@ export function loadModelSpecs(raw: unknown): ModelSpec[] {
         }
       }
     }
+    validateReasoning(spec, where, problems);
     if (spec.aliases !== undefined && !Array.isArray(spec.aliases)) {
       problems.push(`${where}: aliases must be an array when present`);
     }
@@ -314,6 +317,9 @@ export interface ProviderModelRef {
   optionNote?: string;
   aliases?: readonly string[];
   config?: Record<string, unknown>;
+  /** Endpoint capabilities may differ from the native model, e.g. Codex vs API. */
+  thinkingLevels?: string[];
+  reasoning?: ReasoningPolicy;
 }
 
 /** Three-level picker grouping (region/plan families). */
@@ -425,7 +431,9 @@ export function resolveProviderWireAxes(
  * is the set of all ModelSpec id+alias spellings, used to check every
  * model.spec reference resolves. Throws listing ALL problems.
  */
-export function loadProviderSpecs(raw: unknown, knownModelIds: ReadonlySet<string>): ProviderSpec[] {
+export function loadProviderSpecs(
+  raw: unknown, knownModelIds: ReadonlySet<string>, models: readonly ModelSpec[] = [],
+): ProviderSpec[] {
   registryRevision(raw);
   const problems: string[] = [];
   const reg = raw as RawProviderRegistry;
@@ -437,6 +445,7 @@ export function loadProviderSpecs(raw: unknown, knownModelIds: ReadonlySet<strin
     problems.push(`schemaVersion ${reg.schemaVersion} != expected ${MODEL_REGISTRY_SCHEMA_VERSION}`);
   }
 
+  const byId = new Map(models.flatMap(m => modelSpecIds(m).map(id => [id, m] as const)));
   const seenProviderIds = new Set<string>();
   for (const [i, p] of reg.providers.entries()) {
     const where = `providers[${i}]${p?.id ? ` (${p.id})` : ""}`;
@@ -467,6 +476,22 @@ export function loadProviderSpecs(raw: unknown, knownModelIds: ReadonlySet<strin
           problems.push(`${mw}: needs id or spec`);
           continue;
         }
+        const model = byId.get(m.spec ?? eid);
+        const levels = m.thinkingLevels ?? model?.thinkingLevels;
+        const reasoning = m.reasoning ?? (p.providerClass === "openrouter" ? undefined : model?.reasoning);
+        if (m.thinkingLevels !== undefined && (!Array.isArray(m.thinkingLevels)
+          || m.thinkingLevels.some(l => typeof l !== "string" || !VALID_THINKING_LEVEL.test(l)))) {
+          problems.push(mw + ": invalid thinkingLevels");
+        }
+        if (m.reasoning !== undefined && (!levels || !m.reasoning)) problems.push(mw + ": reasoning requires a policy and levels");
+        if (levels && (m.reasoning !== undefined || m.thinkingLevels !== undefined)) {
+          validateReasoning({ thinkingLevels: levels, reasoning }, mw, problems);
+        }
+        // OpenRouter translates native levels via its unified Chat protocol.
+        if (reasoning && p.wire
+          && STRATEGY_TRANSPORT[reasoning.strategy] !== resolveProviderWireAxes(p.wire, eid).transport) {
+          problems.push(mw + ": reasoning strategy does not match transport");
+        }
         // A ref must resolve a label: either reference a known spec, or carry an explicit label.
         if (m.spec !== undefined) {
           if (!knownModelIds.has(m.spec)) problems.push(`${mw}: spec '${m.spec}' not in model registry`);
@@ -491,4 +516,4 @@ export function loadProviderSpecs(raw: unknown, knownModelIds: ReadonlySet<strin
 const FACTORY_MODEL_ID_SET: ReadonlySet<string> = new Set(FACTORY_MODEL_SPECS.flatMap(modelSpecIds));
 
 /** Factory provider specs bundled into the binary. Phase 5 layers remote over this. */
-export const FACTORY_PROVIDER_SPECS: ProviderSpec[] = loadProviderSpecs(factoryProvidersRaw, FACTORY_MODEL_ID_SET);
+export const FACTORY_PROVIDER_SPECS: ProviderSpec[] = loadProviderSpecs(factoryProvidersRaw, FACTORY_MODEL_ID_SET, FACTORY_MODEL_SPECS);

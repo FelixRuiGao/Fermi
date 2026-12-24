@@ -3243,8 +3243,8 @@ export function OpenTuiApp({
   // Thinking level suffix for the status line
   const thinkingLevel = session.thinkingLevel ?? "";
   const thinkingSuffix = (() => {
-    if (!thinkingLevel || thinkingLevel === "none") return "";        // not a thinking model
-    if (thinkingLevel === "off") return "(Thinking Off)";             // explicitly disabled
+    if (!thinkingLevel || (thinkingLevel === "none" && !session.primaryAgent.modelConfig?.supportsThinking)) return "";
+    if (thinkingLevel === "off" || thinkingLevel === "none") return "(Thinking Off)";
     if (thinkingLevel === "on" || thinkingLevel === "default") return "(Thinking On)"; // on but no granular level
     return `(${thinkingLevel})`;                                      // low/medium/high/xhigh/max
   })();

@@ -763,10 +763,9 @@ async function stageSelectModel(ctx: WizardCtx): Promise<"next" | Back> {
 async function stageThinkingLevel(ctx: WizardCtx): Promise<"next" | Back> {
   const modelId = ctx.modelSelection?.modelId;
   if (!modelId) { ctx.thinkingLevel = undefined; return "next"; }
-  const levels = getThinkingLevels(modelId);
+  const levels = getThinkingLevels(modelId, ctx.modelSelection?.providerId);
   if (levels.length === 0) { ctx.thinkingLevel = undefined; return "next"; }
   const choices: SelectStepChoice[] = [];
-  if (!levels.includes("off") && !levels.includes("none")) choices.push({ name: "off", value: "off" });
   for (const level of levels) choices.push({ name: level, value: level });
   const sel = await selectStep({ message: "Main model: Thinking level", choices });
   if (sel === BACK) return BACK;
@@ -811,10 +810,10 @@ async function collectTiers(
       // Tier-eligible levels exclude native "off" / "none" — sub-agent tiers
       // always have thinking enabled.
       let thinkingLevel: string;
-      if (getThinkingLevels(picked.modelId).length === 0) {
+      if (getThinkingLevels(picked.modelId, picked.providerId).length === 0) {
         thinkingLevel = "none";
       } else {
-        const eligible = getTierEligibleThinkingLevels(picked.modelId);
+        const eligible = getTierEligibleThinkingLevels(picked.modelId, picked.providerId);
         if (eligible.length === 0) {
           console.log(`    Model has no eligible thinking levels (only off/none). Skipping ${tierName} tier.\n`);
           continue;
@@ -969,9 +968,7 @@ export async function runInitWizard(): Promise<WizardResult> {
     // make `/model` switches never stick across restarts. The initial selection
     // is persisted to model-selection.json below — that is the auto-memory.
     // `default_model` stays opt-in: only present if the user adds it by hand.
-    thinking_level: thinkingLevel && thinkingLevel !== "off" && thinkingLevel !== "none"
-      ? thinkingLevel
-      : undefined,
+    thinking_level: thinkingLevel,
     providers: Object.keys(providers).length > 0 ? providers : undefined,
     model_tiers: tierConfig,
   };
@@ -1009,7 +1006,7 @@ export async function runInitWizard(): Promise<WizardResult> {
   if (modelSelection) {
     console.log(`  Default model: ${describeWizardModelSelection(modelSelection)}`);
   }
-  if (thinkingLevel && thinkingLevel !== "off" && thinkingLevel !== "none") {
+  if (thinkingLevel) {
     console.log(`  Thinking level: ${thinkingLevel}`);
   }
   if (tierConfig) {

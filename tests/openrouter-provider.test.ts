@@ -249,7 +249,7 @@ describe("OpenRouter _convertMessages reasoning_details round-trip", () => {
 });
 
 describe("OpenRouter web search integration", () => {
-  it("injects the web plugin when native web search is enabled", async () => {
+  it("injects the web server tool when native web search is enabled", async () => {
     const provider = new OpenRouterProvider(modelConfig({ supportsWebSearch: true }));
     const create = mock(async () => ({
       choices: [{ message: { content: "ok" } }],
@@ -270,15 +270,12 @@ describe("OpenRouter web search integration", () => {
     );
 
     const kwargs = create.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(kwargs["web_search_options"]).toEqual({});
-    expect(kwargs["plugins"]).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ id: "web" }),
-      ]),
-    );
+    expect(kwargs.web_search_options).toBeUndefined();
+    expect(kwargs.plugins).toBeUndefined();
+    expect(kwargs.tools).toEqual([{ type: "openrouter:web_search" }]);
   });
 
-  it("preserves existing plugins while adding the web plugin", async () => {
+  it("preserves existing plugins while adding the web server tool", async () => {
     const provider = new OpenRouterProvider(modelConfig({
       supportsWebSearch: true,
       extra: { plugins: [{ id: "existing" }] },
@@ -302,11 +299,7 @@ describe("OpenRouter web search integration", () => {
     );
 
     const kwargs = create.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(kwargs["plugins"]).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ id: "existing" }),
-        expect.objectContaining({ id: "web" }),
-      ]),
-    );
+    expect(kwargs.plugins).toEqual([{ id: "existing" }]);
+    expect(kwargs.tools).toEqual([{ type: "openrouter:web_search" }]);
   });
 });

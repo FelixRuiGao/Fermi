@@ -58,12 +58,13 @@ fermi oauth logout
 
 认证后，以下模型可用：
 
-- GPT-6.1 Sol
+- GPT-6.3 Astra
+- GPT-6.2 Astra / Sol
+- GPT-6.1 Sol / Terra
 - GPT-6 Astra / Sol / Luna
-- GPT-5.6 Sol / Terra / Luna
-- GPT-5.5
+- GPT-5.6 Luna
 
-Fermi 使用当前 Codex 目录的 272k 默认上下文预算，与 API 的 1.05M 规格区分。GPT-5.4/mini 已于 2026-08-31 从 ChatGPT 登录入口退役；可用性取决于账号、套餐和上线进度。
+GPT-6.2 Sol、GPT-6.1 Sol 和 Terra 的上下文预算为 500k，其他预设为 272k。登录入口提供 low 至 max 五档推理，实际可用性取决于账号和套餐。
 
 ## 限制
 

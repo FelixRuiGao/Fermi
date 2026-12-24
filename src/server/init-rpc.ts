@@ -98,8 +98,8 @@ export function registerInitRpc(opts: InitRpcOptions): { dispose: () => void } {
     const p = expectObject(params, "init.getThinkingLevels");
     const modelId = expectString(p, "modelId", "init.getThinkingLevels");
     return {
-      all: service.getThinkingLevels(modelId),
-      tierEligible: service.getTierEligibleThinkingLevels(modelId),
+      all: service.getThinkingLevels(modelId, optString(p, "providerId")),
+      tierEligible: service.getTierEligibleThinkingLevels(modelId, optString(p, "providerId")),
     };
   });
 

@@ -854,6 +854,7 @@ export async function asyncRunToolLoop(
 
   // Network retry counter (consecutive failures across rounds)
   let networkRetryCount = 0;
+  let pausedTurns = 0;
 
   for (let roundIdx = 0; roundIdx < maxRounds; roundIdx++) {
     const roundIndex = baseRoundIndex + roundIdx;
@@ -1519,7 +1520,10 @@ export async function asyncRunToolLoop(
       hadStreamedText = true;
     }
 
-    if (!hasCommittedToolCalls) {
+    const paused = resp.extra?.pauseTurn === true && !hasCommittedToolCalls;
+    if (paused && ++pausedTurns > 4) throw new Error("Provider repeatedly paused the same turn.");
+    if (!paused) pausedTurns = 0;
+    if (!hasCommittedToolCalls && !paused) {
       // No tool calls — return final result.
       // The caller (Session) is responsible for creating the final
       // assistant_text / reasoning / no_reply entries.
@@ -1555,7 +1559,7 @@ export async function asyncRunToolLoop(
     // --- Create entries for this round ---
 
     // Reasoning entry
-    if (resp.reasoningContent && !(streamCallbacksOwnEntries && reasoningHandledViaCallback)) {
+    if ((resp.reasoningContent || resp.thinkingArtifact) && !(streamCallbacksOwnEntries && reasoningHandledViaCallback)) {
       appendEntry(createReasoning(
         allocId("reasoning"),
         turnIndex,
@@ -1604,7 +1608,7 @@ export async function asyncRunToolLoop(
 
     // Tool round complete: all tool_results for this round are written.
     // Drain queued messages (e.g. user input) before the next model call.
-    if (onToolRoundComplete && !suspendedAskResult) {
+    if (onToolRoundComplete && !suspendedAskResult && !paused && !resp.extra?.pendingServerTool) {
       onToolRoundComplete();
     }
 

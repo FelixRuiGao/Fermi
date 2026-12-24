@@ -6,7 +6,7 @@ This page covers setup for cloud-based API providers. For GitHub Copilot, see [G
 
 ## Anthropic
 
-**Models:** Claude Fable 5.1/5, Opus 5.5/5/4.8, Sonnet 5.5/5, Haiku 5.5, and active 4.x models.
+**Models:** Claude Fable 5.2, Opus/Sonnet 5.6, Haiku 5.5 and compatible earlier models.
 
 1. Get an API key from [console.anthropic.com](https://console.anthropic.com/).
 2. Run `fermi init` and select **Anthropic (Claude)**.
@@ -18,11 +18,11 @@ The key is stored as `ANTHROPIC_API_KEY` in `~/.fermi/.env`.
 
 Opus/Sonnet 4.6 now have GA 1M context without a beta header. New 5.x models also support 1M. Legacy 1M selectors remain compatible.
 
-Opus 5.5/Fable always think, and Sonnet 5.5 cannot fully disable thinking. They expose low/medium/high/xhigh/max. Haiku 5.5 also supports off.
+Opus/Sonnet 5.6 and 5.5 and Fable always reason. Choose low, medium, high, xhigh or max. Haiku 5.5 also supports off.
 
 ## OpenAI
 
-**Models:** GPT-6.1 Sol, GPT-6 Astra/Sol/Luna, GPT-5.6 Sol/Terra/Luna, GPT-5.5/5.4/5.2
+**Models:** GPT-6.3 Astra, 6.2 Astra/Sol, 6.1 Sol/Terra and earlier models
 
 1. Get an API key from [platform.openai.com](https://platform.openai.com/).
 2. Run `fermi init` and select **OpenAI**.
@@ -32,11 +32,11 @@ The key is stored as `OPENAI_API_KEY` in `~/.fermi/.env`.
 
 Alternatively, use your ChatGPT account via OAuth. See [ChatGPT OAuth Login](/providers/openai-oauth).
 
-**Thinking levels:** GPT-5.6 and GPT-6 Sol/Luna: none, low, medium, high, xhigh, max. Astra and 6.1 Sol: low through max. Ultra is not a native API effort.
+GPT-6.3 Astra, 6.2 Astra/Sol, 6.1 Sol and 6 Astra use low through max. The API also offers none for 6.1 Terra, 6 Sol/Luna and 5.6. Switching to a model that requires reasoning maps an off preference to the lowest available level.
 
 ## DeepSeek
 
-**Models:** DeepSeek V4.1 Flash (`deepseek-flash`, vision) and V4 Pro (0813, text). The legacy V4 Flash ID redirects to V4.1.
+**Models:** DeepSeek V4.1 Flash 1214 (`deepseek-flash`, vision) and V4 Pro (0813, text). The legacy V4 Flash ID redirects to V4.1.
 
 1. Get an API key from DeepSeek's developer portal.
 2. Run `fermi init` and select **DeepSeek**.
@@ -46,7 +46,7 @@ The key is stored as a managed slot in `~/.fermi/.env`.
 
 ## Kimi / Moonshot
 
-**Models:** Public API: Kimi K3, K2.7 Code/Highspeed, K2.6. Coding: `k3`, `k3-256k`, `kimi-for-coding` (K2.8 Preview), `kimi-for-coding-highspeed`.
+**Models:** The public Messages API offers K3.1 Pro, K3.1 Pro Highspeed and K3. The new Coding IDs `k3.2-flash`, `k3.1-pro` and `k3.1-pro-highspeed` require reasoning at low, high or max.
 
 Available through three endpoint variants:
 
@@ -66,7 +66,7 @@ The Kimi-Code endpoint is restricted to whitelisted agents. You may receive a 40
 
 ## GLM / Zhipu
 
-**Models:** GLM-5.3, 5.3 Flash, 5.2, and compatible older models. 5.3 FlashX is API-only. 5.3 supports low/high/max and always thinks.
+**Models:** GLM-5.4, 5.3, 5.3 Flash and compatible earlier models. GLM-5.4 accepts images and uses low/high/max like 5.3. FlashX and FlashX Legal require the standard API.
 
 Available through four endpoint variants:
 
@@ -87,7 +87,7 @@ The GLM coding endpoints are restricted to whitelisted agents. Use `glm` or `glm
 
 ## MiniMax
 
-**Models:** MiniMax M3.1 Flash Preview (M Plan only), M3, M2.7/2.5 and Highspeed.
+**Models:** MiniMax M4, M4 Highspeed (pay as you go only), M3.1 Flash and M3. M4 and M3.1 Flash require reasoning at low through max.
 
 Available through two endpoint variants:
 
@@ -102,7 +102,7 @@ Available through two endpoint variants:
 
 ## Xiaomi (MiMo)
 
-**Models:** MiMo V2.6 Pro, Flash, UltraSpeed (access required); V2.5/Pro retire on 2026-10-21.
+**Models:** MiMo V2.6 Pro, Flash and UltraSpeed (access required).
 
 1. Get an API key from Xiaomi's developer portal.
 2. Run `fermi init` and select **Xiaomi (MiMo)**.
@@ -112,7 +112,7 @@ The key is stored as a managed slot in `~/.fermi/.env`.
 
 ## Qwen / DashScope
 
-**Models:** Qwen3.8 Max, Max 0902, Flash, Omni Flash, 3.7 Plus/Flash; CN/Intl also offer 3.8 27B and 2.4T A95B. Compatible older models remain.
+**Models:** Qwen4 Max, 35B A3B, Qwen3.8 Max, Max 0902, Flash, Omni Flash, 3.7 Plus/Flash; CN/Intl also offer 3.8 27B and 2.4T A95B. Compatible older models remain.
 
 Available through three regional endpoint variants:
 
@@ -127,7 +127,7 @@ Available through three regional endpoint variants:
 3. Import a detected env var or paste your API key.
 
 
-Responses uses the new `/compatible-mode/v1` path. Native context is 1M, but the API reserves about 20% and may silently truncate excess input, so Fermi presets budget 800k. 3.8 exposes none/low/medium/xhigh; the 2.4T open model is thinking-only.
+Responses uses the new `/compatible-mode/v1` path. Native context is 1M, but the API reserves about 20% and may silently truncate excess input, so Fermi presets budget 800k. 3.8 exposes none/low/medium/xhigh; the 2.4T open model is thinking-only. Qwen4 uses none/low/high/xhigh.
 
 ## OpenRouter
 

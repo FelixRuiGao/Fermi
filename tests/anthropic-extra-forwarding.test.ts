@@ -70,7 +70,8 @@ describe("Anthropic provider request shaping", () => {
     await provider.sendMessage([{ role: "user", content: "hi" }]);
 
     const kwargs = create.mock.calls[0]?.[0] as Record<string, unknown>;
-    expect(kwargs["betas"]).toEqual(["context-1m-2025-08-07"]);
+    expect(kwargs["betas"]).toBeUndefined();
+    expect(create.mock.calls[0]?.[1]).toEqual({ headers: { "anthropic-beta": "context-1m-2025-08-07" } });
     expect(kwargs["top_p"]).toBeUndefined();
     expect(kwargs["top_k"]).toBeUndefined();
     expect(kwargs["reasoning_effort"]).toBeUndefined();

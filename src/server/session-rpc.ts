@@ -424,9 +424,9 @@ function buildAgentModelPins(s: Session): AgentModelPinsPayload {
   return { templates: templates.sort((a, b) => a.name.localeCompare(b.name)) };
 }
 
-function defaultTierThinkingLevel(modelId: string): string {
-  if (getThinkingLevels(modelId).length === 0) return "none";
-  const eligible = getTierEligibleThinkingLevels(modelId);
+function defaultTierThinkingLevel(modelId: string, provider: string): string {
+  if (getThinkingLevels(modelId, provider).length === 0) return "none";
+  const eligible = getTierEligibleThinkingLevels(modelId, provider);
   if (eligible.length === 0) {
     throw new Error(`Model '${modelId}' has no eligible sub-agent thinking levels.`);
   }
@@ -919,9 +919,9 @@ export function registerSessionRpc(opts: SessionRpcOptions): { dispose: () => vo
         contextLength: m.contextLength,
         supportsThinking: m.supportsThinking,
         supportsMultimodal: m.supportsMultimodal,
-        tierThinkingLevels: getThinkingLevels(m.model).length === 0
+        tierThinkingLevels: getThinkingLevels(m.model, m.provider).length === 0
           ? ["none"]
-          : getTierEligibleThinkingLevels(m.model),
+          : getTierEligibleThinkingLevels(m.model, m.provider),
       };
     });
   });
@@ -936,20 +936,18 @@ export function registerSessionRpc(opts: SessionRpcOptions): { dispose: () => vo
     // RPC error the client shows). Without this, switchModel(name) threw for
     // every catalog entry that wasn't already an explicit settings.json config.
     const resolved = resolveModelSelection(session, name);
+    const thinkingLevel = optString(p, "thinkingLevel");
+    if (thinkingLevel && !getThinkingLevels(resolved.modelId, resolved.modelProvider).includes(thinkingLevel)) {
+      throw invalidParams("Unsupported thinking level '" + thinkingLevel + "' for " + resolved.modelId);
+    }
     session.switchModel(resolved.selectedConfigName);
     server.emit("model.changed", {
       name: resolved.selectedConfigName,
       displayLabel: currentModelDisplayLabel(session),
     });
-    // Optional thinking level, applied after the switch (mirrors the TUI's
-    // /model → thinking picker chain).
-    const thinkingLevel = optString(p, "thinkingLevel");
     if (thinkingLevel) {
-      const levels = getThinkingLevels(session.currentModelName ?? "");
-      if (levels.includes(thinkingLevel) || thinkingLevel === "off" || thinkingLevel === "none") {
-        session.thinkingLevel = thinkingLevel;
-        server.emit("thinking.changed", { level: thinkingLevel });
-      }
+      session.thinkingLevel = thinkingLevel;
+      server.emit("thinking.changed", { level: session.thinkingLevel });
     }
     return buildMeta(session, workDir, sessionDir);
   });
@@ -957,15 +955,15 @@ export function registerSessionRpc(opts: SessionRpcOptions): { dispose: () => vo
   server.on("session.getModelCatalog", () => buildModelCatalog(session));
 
   server.on("session.getThinkingLevels", () => ({
-    levels: getThinkingLevels(session.currentModelName ?? ""),
+    levels: getThinkingLevels(session.currentModelName ?? "", session.primaryAgent?.modelConfig?.provider),
     current: session.thinkingLevel ?? "none",
   }));
 
   server.on("session.setThinkingLevel", (params) => {
     const p = expectObject(params, "session.setThinkingLevel");
     const level = expectString(p, "level", "session.setThinkingLevel");
-    const levels = getThinkingLevels(session.currentModelName ?? "");
-    if (!levels.includes(level) && level !== "off" && level !== "none") {
+    const levels = getThinkingLevels(session.currentModelName ?? "", session.primaryAgent?.modelConfig?.provider);
+    if (!levels.includes(level)) {
       throw new Error(
         `session.setThinkingLevel: '${level}' is not valid for the current model. Available: ${levels.join(", ") || "(none)"}`,
       );
@@ -1019,7 +1017,7 @@ export function registerSessionRpc(opts: SessionRpcOptions): { dispose: () => vo
       }
       const modelConfig = session.config.getModel(modelName);
       const thinkingLevel = optString(p, "thinkingLevel")
-        ?? defaultTierThinkingLevel(modelConfig.model);
+        ?? defaultTierThinkingLevel(modelConfig.model, modelConfig.provider);
       const entry = createModelTierEntry({
         provider: modelConfig.provider,
         selectionKey: modelConfig.model,
@@ -1089,7 +1087,7 @@ export function registerSessionRpc(opts: SessionRpcOptions): { dispose: () => vo
       }
       const modelConfig = session.config.getModel(modelName);
       const thinkingLevel = optString(p, "thinkingLevel")
-        ?? defaultTierThinkingLevel(modelConfig.model);
+        ?? defaultTierThinkingLevel(modelConfig.model, modelConfig.provider);
       next[templateName] = createModelTierEntry({
         provider: modelConfig.provider,
         selectionKey: modelConfig.model,
